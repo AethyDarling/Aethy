@@ -1,0 +1,136 @@
+# Copies the creator's Patreon posts onto the site every 30 minutes.
+#
+# scripts/patreon-sync.mjs asks Patreon for the posts and rewrites
+# content/patreon/posts.json and public/patreon/. This workflow commits and
+# pushes ONLY when those files actually changed; that push is what makes
+# Cloudflare rebuild the site. If Patreon is unreachable or the token has
+# expired, the run fails, nothing is committed and the site keeps the posts
+# it already had.
+#
+# Setup guide for the site owner: docs/patreon-setup.md
+name: Sync Patreon posts
+
+on:
+  schedule:
+    # Minutes 7 and 37 of every hour (UTC). GitHub may start a little late.
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      refresh_images:
+        description: "Download every picture again (normally leave this unticked)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Never run two syncs at once; a new one waits for the running one.
+concurrency:
+  group: patreon-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync Patreon posts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Secrets cannot be tested in `if:` directly, so turn them into flags.
+      HAS_PATREON_TOKEN: ${{ secrets.PATREON_ACCESS_TOKEN != '' }}
+      HAS_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT != '' }}
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # sharp shrinks pictures to WebP. It is installed in a throwaway folder
+      # outside the repo so package.json and package-lock.json are never
+      # touched. If the install fails the sync still works and keeps the
+      # original picture files.
+      - name: Install the image converter (optional)
+        if: env.HAS_PATREON_TOKEN == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/sharp"
+          cd "$RUNNER_TEMP/sharp"
+          npm init -y > /dev/null
+          npm install --no-save --no-audit --no-fund --loglevel=error sharp@0.35
+
+      # Without a PATREON_ACCESS_TOKEN secret the script prints a notice and
+      # exits successfully, so repos that never set this up stay green.
+      - name: Fetch posts from Patreon
+        env:
+          PATREON_ACCESS_TOKEN: ${{ secrets.PATREON_ACCESS_TOKEN }}
+          PATREON_REFRESH_TOKEN: ${{ secrets.PATREON_REFRESH_TOKEN }}
+          PATREON_CLIENT_ID: ${{ secrets.PATREON_CLIENT_ID }}
+          PATREON_CLIENT_SECRET: ${{ secrets.PATREON_CLIENT_SECRET }}
+          PATREON_FORCE_REFRESH: ${{ inputs.refresh_images && '1' || '' }}
+        run: |
+          export PATREON_SHARP_DIR="$RUNNER_TEMP/sharp"
+          # Automatic token renewal is only switched on when the renewed
+          # tokens can be saved back (see "Save renewed Patreon tokens").
+          if [ "$HAS_SECRETS_PAT" = "true" ]; then
+            export PATREON_TOKEN_OUT="$RUNNER_TEMP/patreon-tokens.json"
+          fi
+          node scripts/patreon-sync.mjs
+
+      - name: Publish if anything changed
+        run: |
+          paths=()
+          if [ -d content/patreon ]; then paths+=(content/patreon); fi
+          if [ -d public/patreon ]; then paths+=(public/patreon); fi
+          if [ "${#paths[@]}" -eq 0 ]; then
+            echo "Nothing synced yet - nothing to publish."
+            exit 0
+          fi
+          git add -A -- "${paths[@]}"
+          if git diff --cached --quiet; then
+            echo "Patreon has nothing new - the site is not rebuilt."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync Patreon posts"
+          # If someone pushed to main while this ran, replay our commit on top.
+          git push origin HEAD:main || { git pull --rebase origin main && git push origin HEAD:main; }
+
+      # Only does something when the script had to renew an expired token.
+      # Patreon's old tokens stop working at that moment, so the new pair is
+      # stored back into the repository secrets. Needs the optional
+      # GH_SECRETS_PAT secret; the values are masked and never printed.
+      - name: Save renewed Patreon tokens
+        if: always() && env.HAS_SECRETS_PAT == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
+        run: |
+          TOKEN_FILE="$RUNNER_TEMP/patreon-tokens.json"
+          if [ ! -s "$TOKEN_FILE" ]; then
+            echo "Tokens were not renewed in this run."
+            exit 0
+          fi
+          ACCESS="$(jq -r '.access_token // empty' "$TOKEN_FILE")"
+          REFRESH="$(jq -r '.refresh_token // empty' "$TOKEN_FILE")"
+          if [ -n "$ACCESS" ]; then echo "::add-mask::$ACCESS"; fi
+          if [ -n "$REFRESH" ]; then echo "::add-mask::$REFRESH"; fi
+          rm -f "$TOKEN_FILE"
+          if [ -z "$ACCESS" ] || [ -z "$REFRESH" ]; then
+            echo "::error title=Patreon tokens not saved::The renewed tokens could not be read. Paste fresh ones into the repository secrets - see docs/patreon-setup.md."
+            exit 1
+          fi
+          if printf '%s' "$REFRESH" | gh secret set PATREON_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" > /dev/null \
+            && printf '%s' "$ACCESS" | gh secret set PATREON_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" > /dev/null; then
+            echo "Renewed Patreon tokens saved."
+          else
+            echo "::error title=Patreon tokens not saved::Patreon issued new tokens but they could not be stored (is GH_SECRETS_PAT still valid?). Paste fresh ones into the repository secrets - see docs/patreon-setup.md."
+            exit 1
+          fi
+
+      - name: Remove temporary token file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/patreon-tokens.json"
