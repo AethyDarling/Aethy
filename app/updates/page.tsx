@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { getUpdates, getUpdatesPage } from "@/lib/content";
+import { getUpdates, getUpdatesPage, getXPosts } from "@/lib/content";
 import SectionHeading from "@/components/SectionHeading";
 import UpdateFeed from "@/components/updates/UpdateFeed";
 
 // Browser-tab title and description, from content/pages/updates.yml.
-// No update image is ever used as a link-preview picture: an update can be
-// flagged 18+, and previews are shown to everyone.
+// No update or X-post image is ever used as a link-preview picture: either
+// can be flagged 18+, and previews are shown to everyone.
 export function generateMetadata(): Metadata {
   const { text } = getUpdatesPage();
   return {
@@ -15,7 +15,8 @@ export function generateMetadata(): Metadata {
 }
 
 export default function UpdatesPage() {
-  const { text } = getUpdatesPage();
+  const page = getUpdatesPage();
+  const { text } = page;
 
   return (
     <div className="container-page pt-16 sm:pt-24">
@@ -27,7 +28,7 @@ export default function UpdatesPage() {
         </p>
       )}
 
-      <UpdateFeed updates={getUpdates()} text={text} />
+      <UpdateFeed updates={getUpdates()} xPosts={getXPosts()} xUrl={page.xUrl} text={text} />
     </div>
   );
 }
