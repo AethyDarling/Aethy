@@ -257,7 +257,77 @@ export type Video = z.infer<typeof videoSchema> & { slug: string };
 export const videosPageSchema = z.object({
   youtubeUrl: text,
   twitchUrl: text,
+  tiktokUrl: text,
+  tiktokShown: amount.default(12),
+  tiktokAdult: flag,
+  tiktokHide: list(requiredText),
 });
+
+// ---- tiktok/videos.json (written by scripts/tiktok-sync.mjs) -----------------
+
+const optionalNumber = z
+  .union([z.number(), z.string(), z.null()])
+  .optional()
+  .transform((v) => {
+    const n = Number(v);
+    return v === null || v === undefined || v === "" || Number.isNaN(n) ? 0 : n;
+  });
+
+export const tiktokSchema = z.object({
+  profileUrl: text,
+  videos: list(
+    z.object({
+      id: z.union([z.string(), z.number()]).transform(String),
+      url: requiredText,
+      caption: text,
+      publishedAt: requiredText,
+      cover: text,
+      width: optionalNumber,
+      height: optionalNumber,
+      duration: optionalNumber,
+    })
+  ),
+});
+export type TikTokVideo = z.infer<typeof tiktokSchema>["videos"][number] & {
+  /** true when the video should sit behind the 18+ gate. */
+  nsfw: boolean;
+};
+
+// ---- x/posts.json (written by scripts/x-sync.mjs), pages/updates.yml ---------
+
+export const updatesPageSchema = z.object({
+  xUrl: text,
+  xShown: amount.default(12),
+  xAdultMarker: text,
+  xAllAdult: flag,
+  xHide: list(requiredText),
+});
+
+export const xPostsSchema = z.object({
+  profileUrl: text,
+  posts: list(
+    z.object({
+      id: z.union([z.string(), z.number()]).transform(String),
+      url: requiredText,
+      text: text,
+      publishedAt: requiredText,
+      sensitive: flag,
+      media: list(
+        z.object({
+          type: text.transform((v) => (v === "video" || v === "animated_gif" ? v : "photo")),
+          image: requiredText,
+          width: optionalNumber,
+          height: optionalNumber,
+          alt: text,
+        })
+      ),
+    })
+  ),
+});
+export type XPost = z.infer<typeof xPostsSchema>["posts"][number] & {
+  /** true when the post should sit behind the 18+ gate. */
+  nsfw: boolean;
+};
 
 // ---- updates/*.md -----------------------------------------------------------
 

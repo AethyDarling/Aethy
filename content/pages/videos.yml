@@ -1,13 +1,27 @@
 # =============================================================================
-# VIDEOS PAGE — stream recordings and videos.
-# Each video is one small file in content/videos/ : paste a YouTube or Twitch
-# link and the site turns it into a player.
+# VIDEOS PAGE — stream recordings, videos and your TikToks.
+# Each video is one small file in content/videos/ : paste a YouTube, Twitch
+# or TikTok link and the site turns it into a player.
+# Your TikToks can also be brought over automatically (docs/tiktok-setup.md).
 # The page (and its menu link) stays hidden until there is at least one video.
 # =============================================================================
 
 # Your channels. Shown as links at the top of the page. Leave "" to hide one.
 youtubeUrl: https://www.youtube.com/channel/UC3rbBH5DbFhpSPXSI9cqwzA
 twitchUrl: ""
+tiktokUrl: https://www.tiktok.com/@aethygoob
+
+# ---- TikTok (only matters once the automatic TikTok sync is set up) ----
+# How many of your newest TikToks to show. 0 hides the TikTok section.
+tiktokShown: 12
+
+# true = treat every TikTok as adult (hidden until the visitor confirms 18+).
+tiktokAdult: false
+
+# TikToks to leave off the site. Paste each video's link, one per line.
+#   tiktokHide:
+#     - https://www.tiktok.com/@you/video/7301234567890123456
+tiktokHide: []
 
 text:
   title: Videos
@@ -16,8 +30,12 @@ text:
   # The two sections. A section with nothing in it is hidden.
   streamsTitle: Streams
   videosTitle: Videos
+  tiktokTitle: TikTok
   youtubeLink: YouTube channel
   twitchLink: Twitch channel
+  tiktokLink: TikTok profile
+  # The link under each TikTok.
+  watchOnTiktok: Watch on TikTok
   play: Play video
   open: Open video
   empty: No videos yet.

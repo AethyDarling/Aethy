@@ -20,9 +20,12 @@ import {
   seriesSchema,
   siteSchema,
   themeSchema,
+  tiktokSchema,
   updateSchema,
+  updatesPageSchema,
   videoSchema,
   videosPageSchema,
+  xPostsSchema,
   type Character,
   type GalleryPiece,
   type GallerySeries,
@@ -31,8 +34,10 @@ import {
   type ProcessSeries,
   type Site,
   type Theme,
+  type TikTokVideo,
   type Update,
   type Video,
+  type XPost,
 } from "./schema";
 
 // =============================================================================
@@ -181,8 +186,8 @@ export function getNav(): NavItem[] {
   return once("nav", () => {
     const nav = check(navSchema, readYaml("labels.yml").nav, "labels.yml");
     const empty = {
-      videos: getVideos().length === 0,
-      updates: getUpdates().length === 0,
+      videos: getVideos().length === 0 && getTikTokVideos().length === 0,
+      updates: getUpdates().length === 0 && getXPosts().length === 0,
       patreon: getPatreonPosts().length === 0,
     } as Record<string, boolean>;
     return nav
@@ -338,7 +343,16 @@ export function getVideos(): Video[] {
 // ---- updates ------------------------------------------------------------------
 
 export function getUpdatesPage() {
-  return once("updatesPage", () => ({ text: pageText("updates") }));
+  return once("updatesPage", () => {
+    const file = "pages/updates.yml";
+    const data = check(updatesPageSchema, readYaml(file), file);
+    return {
+      ...data,
+      /** Your X profile: the address in updates.yml, else the one the sync reported. */
+      xUrl: data.xUrl || readSynced("x/posts.json", xPostsSchema, { profileUrl: "", posts: [] }).profileUrl,
+      text: pageText("updates"),
+    };
+  });
 }
 
 /** Splits "---\nsettings\n---\nbody" into its two halves. */
@@ -437,6 +451,74 @@ export function getPatreonPosts(): PatreonPost[] {
           (settings.allPostsAdult || (marker.length > 0 && post.title.toLowerCase().includes(marker))),
       }))
       .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : a.publishedAt > b.publishedAt ? -1 : 0));
+  });
+}
+
+// ---- tiktok and x (both written by the scheduled syncs in /scripts) ------------
+
+/** Reads a file one of the sync scripts writes; a missing file just means "not set up yet". */
+function readSynced<S extends z.ZodTypeAny>(file: string, schema: S, empty: z.infer<S>): z.infer<S> {
+  return once(`synced:${file}`, () => {
+    if (!fs.existsSync(path.join(CONTENT, file))) return empty;
+    let raw: unknown;
+    try {
+      raw = JSON.parse(readText(file));
+    } catch {
+      throw problem(file, "This file is written by an automatic sync and has been damaged. Delete it and run the sync again.");
+    }
+    return check(schema, raw, file);
+  });
+}
+
+const cleanLink = (url: string) => url.trim().replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
+
+/** Your newest TikToks, with hidden ones removed (settings in pages/videos.yml). */
+export function getTikTokVideos(): TikTokVideo[] {
+  return once("tiktok", () => {
+    const file = "pages/videos.yml";
+    const settings = check(videosPageSchema, readYaml(file), file);
+    const hidden = new Set(settings.tiktokHide.map(cleanLink));
+    return readSynced("tiktok/videos.json", tiktokSchema, { profileUrl: "", videos: [] })
+      .videos.filter((v) => !hidden.has(cleanLink(v.url)) && !hidden.has(v.id))
+      .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : a.publishedAt > b.publishedAt ? -1 : 0))
+      .slice(0, Math.max(0, Math.floor(settings.tiktokShown)))
+      .map((v) => ({
+        ...v,
+        cover: v.cover && hasImage("tiktok/videos.json", v.cover) ? v.cover : "",
+        nsfw: settings.tiktokAdult,
+      }));
+  });
+}
+
+/** The address of your TikTok profile: the one in videos.yml, else the one the sync reported. */
+export function getTikTokProfileUrl(): string {
+  return (
+    getVideosPage().tiktokUrl ||
+    readSynced("tiktok/videos.json", tiktokSchema, { profileUrl: "", videos: [] }).profileUrl
+  );
+}
+
+/** Your newest X posts with pictures, hidden ones removed (settings in pages/updates.yml). */
+export function getXPosts(): XPost[] {
+  return once("xPosts", () => {
+    const file = "pages/updates.yml";
+    const settings = check(updatesPageSchema, readYaml(file), file);
+    const hidden = new Set(settings.xHide.map(cleanLink));
+    const marker = settings.xAdultMarker.toLowerCase();
+    return readSynced("x/posts.json", xPostsSchema, { profileUrl: "", posts: [] })
+      .posts.filter((p) => !hidden.has(cleanLink(p.url)) && !hidden.has(p.id))
+      .map((p) => ({
+        ...p,
+        media: p.media.filter((m) => hasImage("x/posts.json", m.image)),
+        // X's own "sensitive" flag always counts; the settings can add to it.
+        nsfw:
+          p.sensitive ||
+          settings.xAllAdult ||
+          (marker.length > 0 && p.text.toLowerCase().includes(marker)),
+      }))
+      .filter((p) => p.media.length > 0)
+      .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : a.publishedAt > b.publishedAt ? -1 : 0))
+      .slice(0, Math.max(0, Math.floor(settings.xShown)));
   });
 }
 
