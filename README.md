@@ -39,12 +39,14 @@ The short version:
 | `content/pages/` | One file per page: its settings and all its wording |
 | `content/gallery/`, `series/`, `characters/`, `process/`, `videos/` | One small `.yml` file per item. `_example.yml` in each is a template |
 | `content/updates/` | One `.md` file per update |
-| `content/patreon/posts.json` | Written by the Patreon sync. Not edited by hand |
+| `content/patreon/`, `content/tiktok/`, `content/x/` | Written by the automatic syncs (Patreon, TikTok, X). Not edited by hand |
 | `public/art/` | The pictures. Each folder has a `_README.md` with sizes and formats |
+| `public/patreon/`, `public/tiktok/`, `public/x/` | Pictures downloaded by the automatic syncs. Not edited by hand |
+| `public/connect/tiktok/` | A small standalone helper page, used once to connect TikTok (see `docs/tiktok-setup.md`) |
 | `.pages.yml` | The form layout for Pages CMS. It adds nothing to the site |
-| `docs/patreon-setup.md` | How to connect your Patreon page (one-time setup) |
+| `docs/patreon-setup.md`, `docs/tiktok-setup.md`, `docs/x-setup.md` | How to connect Patreon, TikTok and X (one-time setup each) |
 | `app/`, `components/`, `lib/` | The site's code |
-| `scripts/patreon-sync.mjs`, `.github/workflows/patreon-sync.yml` | The automatic Patreon sync |
+| `scripts/*-sync.mjs`, `.github/workflows/*-sync.yml` | The automatic Patreon, TikTok and X syncs |
 | `wrangler.jsonc`, `next.config.mjs` | Build and hosting settings |
 
 ---
@@ -69,9 +71,9 @@ What is in the repository:
   that only serves static files from `./out`. `npx wrangler deploy` runs
   the build first (`npx next build`), then uploads the folder. An address
   that does not exist gets the site's own 404 page. No server code runs.
-- The build needs no environment variables or secrets. (The Patreon sync
-  uses secrets, but it runs on GitHub, not in the build. See
-  `docs/patreon-setup.md`.)
+- The build needs no environment variables or secrets. (The Patreon,
+  TikTok and X syncs use secrets, but they run on GitHub, not in the build.
+  See the setup guides in `docs/`.)
 
 ---
 
@@ -105,6 +107,26 @@ npm run typecheck
 - `fill()` in `lib/text.ts` fills `{placeholders}` in wording.
 - File names starting with `_` or `.` in a content folder are ignored by
   the loader. That is how the `_example` templates stay off the site.
+
+**The automatic syncs (Patreon, TikTok, X)**
+
+- Each sync is a plain Node script, `scripts/<name>-sync.mjs`, run on a
+  schedule (every 30 minutes) by `.github/workflows/<name>-sync.yml`. Its
+  tokens are GitHub Actions secrets; the owner-facing setup is in
+  `docs/<name>-setup.md`.
+- A sync writes a JSON file under `content/<name>/` (`patreon/posts.json`,
+  `tiktok/videos.json`, `x/posts.json`) and downloaded pictures under
+  `public/<name>/`. It commits only when something changed, and that push
+  is what triggers the rebuild.
+- The loader reads those JSON files like any other content, through their
+  own schemas in `lib/content/schema.ts`. What is shown, hidden or marked
+  18+ is decided by the owner's settings in `content/pages/patreon.yml`,
+  `videos.yml` and `updates.yml`.
+- Those JSON files are machine-written. They are deliberately not exposed
+  in `.pages.yml`.
+- `public/connect/tiktok/` is a small standalone page, not part of the
+  Next.js app. It is used once, during the TikTok setup, to connect the
+  account.
 
 **Adding an editable line**
 

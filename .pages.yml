@@ -375,7 +375,7 @@ content:
           - name: video
             label: Video link (optional)
             type: string
-            description: "Paste a YouTube, Twitch or Vimeo link and the update gets a player."
+            description: "Paste a YouTube, Twitch, TikTok or Vimeo link and the update gets a player."
             pattern:
               regex: "^(https?://.+)?$"
               message: "Paste the full link, starting with https://"

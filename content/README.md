@@ -29,7 +29,7 @@ couple of minutes.
 | **Add a character** | Put the pictures in `public/art/characters/their-name/`. Copy `content/characters/_example.yml` | Artwork > Characters, add a new entry |
 | Add a step-by-step breakdown | Copy `content/process/_example.yml` | Artwork > Process breakdowns, add a new entry |
 | **Post an update** | Copy `content/updates/_example.md` | Posts > Updates, add a new entry |
-| **Add a video or a stream** | Copy `content/videos/_example.yml` and paste the link | Posts > Videos and streams, add a new entry |
+| **Add a video or a stream** | Copy `content/videos/_example.yml` and paste the link (YouTube, Twitch, TikTok or Vimeo) | Posts > Videos and streams, add a new entry |
 | Choose the pieces on the homepage | `content/pages/home.yml`, the list `featured:` | Pages > Home |
 | Change the big homepage drawing | Replace the file in `public/art/hero/` (see the `_README.md` there) | Not in Pages CMS |
 | **Change the colours** | `content/theme.yml` | Site settings > Colours and hero animation |
@@ -41,7 +41,18 @@ couple of minutes.
 | Change the picture shown in link previews | `content/site.yml`, the line `shareImage:` | Site settings > Site details |
 | **Hide a Patreon post** | `content/pages/patreon.yml`, the list `hide:` (paste the post's link) | Pages > Patreon |
 | Add a picture to a Patreon post | Put the picture in `public/art/patreon/`. Then `content/pages/patreon.yml`, the list `pictures:` | Pages > Patreon |
-| Change your YouTube or Twitch link | `content/pages/videos.yml` | Pages > Videos |
+| **Hide a TikTok** | `content/pages/videos.yml`, the list `tiktokHide:` (paste the video's link) | Pages > Videos |
+| **Hide an X post** | `content/pages/updates.yml`, the list `xHide:` (paste the post's link) | Pages > Updates |
+| Change how many TikToks are shown | `content/pages/videos.yml`, the line `tiktokShown:` (`0` hides the section) | Pages > Videos |
+| Change how many X posts are shown | `content/pages/updates.yml`, the line `xShown:` (`0` hides the section) | Pages > Updates |
+| Mark all TikToks as 18+ | `content/pages/videos.yml`, the line `tiktokAdult: true` | Pages > Videos |
+| Mark all X posts as 18+ | `content/pages/updates.yml`, the line `xAllAdult: true` | Pages > Updates |
+| Mark all Patreon posts as 18+ | `content/pages/patreon.yml`, the line `allPostsAdult: true` | Pages > Patreon |
+| Change your YouTube, Twitch or TikTok link | `content/pages/videos.yml` | Pages > Videos |
+| Change your X profile link | `content/pages/updates.yml`, the line `xUrl:` | Pages > Updates |
+| Set up automatic Patreon posts | Follow `docs/patreon-setup.md` (once) | Not in Pages CMS |
+| Set up automatic TikToks | Follow `docs/tiktok-setup.md` (once) | Not in Pages CMS |
+| Set up automatic X posts | Follow `docs/x-setup.md` (once) | Not in Pages CMS |
 
 Files whose name starts with `_` (like `_example.yml`) are templates. The
 site ignores them. Copy them, never edit them in place.
@@ -62,6 +73,19 @@ breakdowns, commission examples, updates and videos all have it.
 Two places must always stay safe for work: the homepage strip (`featured:`)
 and the link preview picture (`shareImage:`).
 
+Posts brought over automatically (Patreon, TikTok, X) have no file of their
+own, so they have no `nsfw` line. Their 18+ settings sit in the page's file
+instead:
+
+- **Patreon:** `content/pages/patreon.yml`. `adultMarker:` hides any post
+  whose title contains that text. `allPostsAdult: true` hides them all.
+- **TikTok:** `content/pages/videos.yml`. `tiktokAdult: true` hides them all.
+- **X:** `content/pages/updates.yml`. Posts that X itself marks as sensitive
+  are always hidden. `xAdultMarker:` also hides any post whose text contains
+  that text. `xAllAdult: true` hides them all.
+
+"Hidden" always means: until the visitor confirms they are 18 or older.
+
 ---
 
 ## What is in this folder
@@ -78,10 +102,39 @@ and the link preview picture (`shareImage:`).
 | `process/` | One file per step-by-step breakdown |
 | `videos/` | One file per video or stream |
 | `updates/` | One file per update |
-| `patreon/posts.json` | Written automatically from your Patreon. **Do not edit it.** It gets overwritten |
+| `patreon/`, `tiktok/`, `x/` | Written automatically from your Patreon, TikTok and X. **Do not edit them.** They get overwritten |
 
 For series and characters, the file's name is the web address.
 `characters/sister-maru.yml` becomes `/characters/sister-maru/`.
+
+---
+
+## Things that update by themselves
+
+Three parts of the site can fill themselves in. Once one is set up, the site
+checks for new posts every 30 minutes and adds them. You do nothing.
+
+| What | Where it shows | Setup guide |
+|---|---|---|
+| Your **Patreon** posts | The Patreon page | `docs/patreon-setup.md` |
+| Your **TikToks** | The Videos page, in their own section | `docs/tiktok-setup.md` |
+| Your **X (Twitter)** posts with pictures | The Updates page, under your own updates | `docs/x-setup.md` |
+
+- **Each one is set up once**, by following its guide. Until then that part
+  of the site simply stays empty or hidden.
+- **X charges for this.** Reading your posts through X costs a small
+  pay-per-use fee. The guide has the details.
+- **TikTok needs approval.** You have to register a "developer app" with
+  TikTok, and TikTok decides whether to approve it. That is not guaranteed.
+  The guide has the details. Until then you can still add single TikToks by
+  hand, as videos (see the table above).
+- **Never edit what they write.** The posts are saved in `content/patreon/`,
+  `content/tiktok/` and `content/x/`, and their pictures in
+  `public/patreon/`, `public/tiktok/` and `public/x/`. Those six folders are
+  rewritten automatically. Anything you change there is lost.
+- **You still decide what shows.** To hide a post, limit how many are shown,
+  or mark them 18+, use the page's own file: `content/pages/patreon.yml`,
+  `content/pages/videos.yml` or `content/pages/updates.yml`.
 
 ---
 
@@ -288,8 +341,9 @@ nothing to your site.
   type into the "Series" box of each piece that belongs to it.
 - **Gallery dates.** The date box asks for a full day. Pick any day in the
   right month. Only the year and month are saved.
-- **Patreon posts** are not in Pages CMS. They are brought over
-  automatically. To hide one, use Pages > Patreon.
+- **Patreon posts, TikToks and X posts** are not in Pages CMS. They are
+  brought over automatically. To hide one, use Pages > Patreon, Pages >
+  Videos or Pages > Updates.
 - The forms are set up in the file `.pages.yml` at the top of the
   repository. Pages CMS has its own "Settings" page that opens that file.
   You do not need it. Leave it alone.

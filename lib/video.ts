@@ -3,10 +3,10 @@
 // (content loaders, server components, client components, tests).
 //
 // Supported: YouTube (watch, youtu.be, shorts, live, embed, m./music.),
-// Twitch (VODs, clips, live channels) and Vimeo. Anything else comes
-// back as a plain link, and anything that is not http(s) comes back as
-// a link with an EMPTY url, so a `javascript:` address can never reach
-// an href.
+// Twitch (VODs, clips, live channels), Vimeo and TikTok (the full
+// tiktok.com/@name/video/… address). Anything else comes back as a plain
+// link, and anything that is not http(s) comes back as a link with an
+// EMPTY url, so a `javascript:` address can never reach an href.
 
 export type ParsedVideo =
   | { provider: "youtube"; id: string; start?: number }
@@ -16,6 +16,7 @@ export type ParsedVideo =
   // `hash` is the private-link key of an unlisted Vimeo video
   // (vimeo.com/<id>/<hash>); the player refuses to load without it.
   | { provider: "vimeo"; id: string; hash?: string }
+  | { provider: "tiktok"; id: string } // tiktok.com/@name/video/7301234567890123456
   | { provider: "link"; url: string }; // anything else: shown as a plain link
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
@@ -24,6 +25,7 @@ const TWITCH_SLUG = /^[A-Za-z0-9_-]{1,120}$/;
 const TWITCH_CHANNEL = /^[A-Za-z0-9_]{1,25}$/;
 const VIMEO_ID = /^\d{1,20}$/;
 const VIMEO_HASH = /^[0-9a-f]{6,40}$/i;
+const TIKTOK_ID = /^\d{1,25}$/;
 
 // First path segments on twitch.tv that are site pages, not channels.
 const TWITCH_RESERVED = new Set([
@@ -191,6 +193,29 @@ function parseVimeo(host: string, u: URL): ParsedVideo | null {
     : { provider: "vimeo", id };
 }
 
+// TikTok's short share links (vm.tiktok.com/…, tiktok.com/t/…) hide the
+// video's number behind a redirect that only TikTok can follow, so they
+// stay plain links; the full address from the browser's address bar works.
+function parseTikTok(u: URL): ParsedVideo | null {
+  const segs = segments(u);
+  let id: string | undefined;
+
+  if (segs[0]?.startsWith("@") && segs[1] === "video") {
+    // tiktok.com/@name/video/7301234567890123456
+    id = segs[2];
+  } else if (segs[0] === "v") {
+    // m.tiktok.com/v/7301234567890123456.html (older mobile share form)
+    id = segs[1]?.replace(/\.html?$/i, "");
+  } else if (segs[0] === "player" && segs[1] === "v1") {
+    id = segs[2];
+  } else if (segs[0] === "embed") {
+    // tiktok.com/embed/v2/7301234567890123456 and the older /embed/<id>
+    id = /^v\d+$/.test(segs[1] ?? "") ? segs[2] : segs[1];
+  }
+
+  return id && TIKTOK_ID.test(id) ? { provider: "tiktok", id } : null;
+}
+
 /** Reads a pasted link. Never throws; unknown or malformed input becomes a `link`. */
 export function parseVideoUrl(url: string): ParsedVideo {
   // An empty url marks "nothing safe to link to"; callers render nothing.
@@ -221,6 +246,8 @@ export function parseVideoUrl(url: string): ParsedVideo {
       parsed = parseTwitch(host, u);
     } else if (host === "vimeo.com" || host === "player.vimeo.com") {
       parsed = parseVimeo(host, u);
+    } else if (host === "tiktok.com" || host === "m.tiktok.com") {
+      parsed = parseTikTok(u);
     }
 
     // u.href is the normalised http(s) address, safe to put in an href.
@@ -286,6 +313,13 @@ export function videoEmbedSrc(v: ParsedVideo, parentHost: string): string | null
       if (!VIMEO_ID.test(v.id)) return null;
       const hash = v.hash && VIMEO_HASH.test(v.hash) ? `&h=${v.hash}` : "";
       return `https://player.vimeo.com/video/${v.id}?autoplay=1${hash}`;
+    }
+    case "tiktok": {
+      if (!TIKTOK_ID.test(v.id)) return null;
+      // TikTok's own Embed Player. rel=0 keeps the "more videos" screen to
+      // the same account; the caption and sound credit stay switched off
+      // because the page already shows the caption.
+      return `https://www.tiktok.com/player/v1/${v.id}?autoplay=1&rel=0&music_info=0&description=0`;
     }
     default:
       return null;

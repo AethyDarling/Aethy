@@ -3,12 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { parseVideoUrl, videoEmbedSrc, videoThumbnail, type ParsedVideo } from "@/lib/video";
 
-// A pasted YouTube / Twitch / Vimeo link as a click-to-play 16:9 frame.
+// A pasted YouTube / Twitch / Vimeo / TikTok link as a click-to-play frame:
+// 16:9, or an upright 9:16 for TikTok (kept to a phone's width and centred
+// when the column is wider than that).
 // Until the visitor presses play the frame is just a poster and a button:
 // no player script, no iframe, no cookies. The iframe address is worked
 // out at click time from the page's own hostname, because Twitch refuses
 // to play unless its `parent` matches the site it is embedded on.
 // Links from anywhere else render as a plain bordered row.
+//
+// `poster` is a picture from this site to show before the click, in place
+// of the provider's own thumbnail. A caller that passes it (even as "",
+// meaning "there is no picture") is expected to show the title itself, so
+// the frame is then a plain panel with no title written across it.
 
 const PROVIDER_LABEL: Record<Exclude<ParsedVideo["provider"], "link">, string> = {
   youtube: "YouTube",
@@ -16,21 +23,33 @@ const PROVIDER_LABEL: Record<Exclude<ParsedVideo["provider"], "link">, string> =
   "twitch-clip": "Twitch clip",
   "twitch-channel": "Twitch live",
   vimeo: "Vimeo",
+  tiktok: "TikTok",
 };
+
+// The outline of the frame. Whole class names, so Tailwind can see them.
+const FRAME_WIDE = "w-full aspect-video";
+const FRAME_UPRIGHT = "w-full max-w-[20rem] mx-auto aspect-[9/16]";
 
 export default function VideoEmbed({
   url,
   title,
   playLabel = "Play video",
   openLabel = "Open video",
+  poster,
 }: {
   url: string;
   title: string;
   playLabel?: string;
   openLabel?: string;
+  poster?: string;
 }) {
   const video = useMemo(() => parseVideoUrl(url), [url]);
-  const thumbnail = useMemo(() => videoThumbnail(video), [video]);
+  const ownPoster = poster !== undefined;
+  const thumbnail = useMemo(
+    () => (ownPoster ? poster || null : videoThumbnail(video)),
+    [ownPoster, poster, video]
+  );
+  const frame = video.provider === "tiktok" ? FRAME_UPRIGHT : FRAME_WIDE;
 
   // The player that is running, remembered with the link it belongs to so
   // a changed `url` prop drops back to the poster on its own.
@@ -78,7 +97,7 @@ export default function VideoEmbed({
 
   if (src) {
     return (
-      <div className="relative w-full aspect-video border border-line bg-ink">
+      <div className={`relative ${frame} border border-line bg-ink`}>
         <iframe
           ref={iframeRef}
           src={src}
@@ -100,7 +119,7 @@ export default function VideoEmbed({
       type="button"
       onClick={play}
       aria-label={`${playLabel}: ${title}`}
-      className="trace group relative block w-full aspect-video overflow-hidden border border-line bg-surface text-left"
+      className={`trace group relative block ${frame} overflow-hidden border border-line bg-surface text-left`}
     >
       {showPoster ? (
         <>
@@ -116,7 +135,7 @@ export default function VideoEmbed({
             className="trace-img absolute inset-0 w-full h-full object-cover select-none"
           />
         </>
-      ) : (
+      ) : ownPoster ? null : (
         <span className="absolute inset-0 flex items-end p-4 sm:p-6">
           <span className="font-display text-xl sm:text-2xl text-bone max-w-[80%]">
             {title}

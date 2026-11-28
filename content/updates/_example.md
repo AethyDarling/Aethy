@@ -32,7 +32,7 @@ image: ""
 # Optional. A few words saying what the picture shows, for screen readers.
 imageAlt: ""
 
-# Optional. A YouTube, Twitch or Vimeo link. The update then gets a player.
+# Optional. A YouTube, Twitch, TikTok or Vimeo link. The update then gets a player.
 # Write "" for none.
 video: ""
 
