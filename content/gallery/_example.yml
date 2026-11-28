@@ -1,0 +1,54 @@
+# =============================================================================
+# EXAMPLE GALLERY PIECE — a template to copy.
+# The site ignores this file because its name starts with an underscore ( _ ).
+#
+# To add a piece to the gallery:
+#   1. Put the picture in  public/art/gallery/  (the _README.md in that
+#      folder has the sizes).
+#   2. Copy this file and rename the copy, for example  night-market.yml
+#      Use lowercase letters, numbers and hyphens only. No spaces, and no
+#      underscore at the start. Every piece needs its own name. The name
+#      itself is never shown on the site.
+#   3. Fill in the lines below and save.
+#
+# Lines starting with # are notes. Keep them or delete them; the site
+# doesn't read them.
+# =============================================================================
+
+# The picture. Write the folder path starting with /art/ . The file itself
+# lives in public/art/ , so  public/art/gallery/night-market.webp  becomes:
+image: /art/gallery/night-market.webp
+
+# A sentence or two shown beside the piece when a visitor opens it.
+# It is in "quotes" here because it contains a colon ( : ).
+# Write  description: ""  for none.
+description: "Night market study: lantern light on wet stone."
+
+# When you made it, as year-month. The newest pieces are shown first.
+date: 2026-08
+
+# Tags. Each tag becomes a filter button on the Work page by itself.
+# One per line, each starting with "- " and indented by two spaces.
+# Spell a tag the same way every time, or you get two buttons.
+tags:
+  - illustration
+  - anatomy
+
+# true  = adult work. It stays hidden until the visitor confirms they are 18+.
+# false = everyone can see it.
+# This line is the only thing that hides an adult piece. No quotes.
+nsfw: false
+
+# Optional. If the piece belongs to a series, write the series' file name
+# without ".yml" (the files are in content/series/ ), for example:
+#   series: crowned-figure
+# Leave "" when it isn't part of one.
+series: ""
+
+# Optional. Pieces are shown untitled. A title is only read aloud by screen
+# readers, in place of "Artwork by (your name)".
+title: ""
+
+# Optional. A short line shown with the piece, for example the client or
+# project it was made for.
+credit: ""

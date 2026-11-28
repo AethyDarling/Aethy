@@ -1,0 +1,70 @@
+# =============================================================================
+# LABELS — the small wording shared by every page: the menu, the footer,
+# the 18+ notice, the "page not found" page.
+# Wording that belongs to one page lives in that page's file in content/pages/.
+# =============================================================================
+
+# The menu, in display order. Change a label, reorder the lines, or delete a
+# line to remove that page from the menu.
+# "page" must be one of: gallery, process, characters, videos, updates,
+# patreon, commissions, about.
+# Videos, Updates and Patreon only appear once they have something in them.
+nav:
+  - label: Work
+    page: gallery
+  - label: Process
+    page: process
+  - label: Characters
+    page: characters
+  - label: Videos
+    page: videos
+  - label: Updates
+    page: updates
+  - label: Patreon
+    page: patreon
+  - label: Commissions
+    page: commissions
+  - label: About
+    page: about
+
+header:
+  # The status link next to your name. Which one shows follows the
+  # open/closed switch in content/pages/commissions.yml.
+  commissionsOpen: Commissions open
+  commissionsClosed: Commissions closed
+
+footer:
+  rights: All artwork is mine. Please do not repost.
+
+# The 18+ notice shown the first time someone turns adult artwork on.
+ageGate:
+  notice: Content notice
+  title: Adult artwork ahead
+  body: Some pieces on this site are marked 18+. They stay hidden unless you confirm you're an adult. Your choice lasts for this browser session only.
+  confirm: I'm 18 or older
+  deny: Keep it SFW
+  # The small switch on pages that hold adult work.
+  toggleOn: 18+ on
+  toggleOff: 18+ off
+  # The marker on adult pieces.
+  badge: 18+
+
+# The "page not found" page.
+notFound:
+  code: "404"
+  title: Page not found
+  body: This page does not exist.
+  button: Back to the homepage
+
+# Wording read aloud by screen readers and shown when an image can't load.
+# Rarely needs changing. {artist} is replaced with your artist name.
+accessibility:
+  artworkAlt: Artwork by {artist}
+  openArtwork: Open artwork
+  close: Close
+  nextPiece: Next piece
+  previousPiece: Previous piece
+  openMenu: Open menu
+  closeMenu: Close menu
+  showAdult: Show 18+ artwork
+  socialLinks: Social links

@@ -1,0 +1,1530 @@
+# =============================================================================
+# PAGES CMS — the settings for the browser editor at https://app.pagescms.org
+#
+# This file tells Pages CMS which files in /content can be edited, and which
+# form field to show for each line in them. It adds nothing to the website
+# itself: Pages CMS only reads this file, shows forms, and saves your changes
+# back to the files in /content (the same files you can edit by hand).
+#
+# The guide for editing the site is content/README.md .
+#
+# ---- Notes for whoever maintains this file ----------------------------------
+# Docs: https://pagescms.org/docs/configuration/  (every option used here is
+# taken from those pages). The shape of each content file is defined in
+# lib/content/schema.ts and the built-in wording in lib/content/defaults.ts.
+# When a new line is added to a content file, add a field for it here too.
+#
+# Things that are easy to get wrong:
+#   - A field with a "pattern" is checked even when it is left empty, so the
+#     pattern of an optional field must also accept an empty value.
+#   - "list" in its long form ( list: { ... } ) must include "collapsible".
+#     For a plain repeated field use  list: true .
+#   - Pages CMS removes a line from the file when its box is left empty. For
+#     page wording that means the built-in wording comes back. To show
+#     nothing at all, write  key: ""  in the file by hand.
+#   - Saving a file in Pages CMS rewrites it, which removes its "#" notes.
+#     The hints under each box below repeat those notes.
+#   - content/patreon/posts.json, content/tiktok/videos.json and
+#     content/x/posts.json are written by the automatic syncs and are left
+#     out on purpose.
+# =============================================================================
+
+# ---- Images -----------------------------------------------------------------
+# Pictures live in public/art/ and are written into the content files as
+# /art/... (which is exactly what the site expects).
+media:
+  input: public/art
+  output: /art
+  # Only picture files are shown and accepted (this hides the _README.md notes).
+  categories: [image]
+  # Uploaded files are renamed to lowercase-with-hyphens, so a name like
+  # "My Piece FINAL.png" can never break a web address.
+  rename: safe
+
+# ---- Saving -----------------------------------------------------------------
+settings:
+  content:
+    # Keep any line in a file that has no form field here, instead of
+    # deleting it on save.
+    merge: true
+
+# ---- Field definitions used in several places --------------------------------
+components:
+  nsfw:
+    type: boolean
+    label: 18+ (adult)
+    description: Turn on for adult work. It then stays hidden until the visitor confirms they are 18 or older. This switch is the only thing that hides it.
+    default: false
+  hexColour:
+    type: string
+    required: true
+    pattern:
+      regex: "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+      message: "Use a hex colour code, like #d0a24a"
+  seoTitle:
+    type: string
+    label: Search engines - page title
+    description: The page's name in the browser tab, in search results and in link previews.
+  seoDescription:
+    type: text
+    label: Search engines - description
+    description: One or two sentences shown under the page's name in search results and link previews.
+  playVideo:
+    type: string
+    label: Play button (screen readers)
+    description: What screen readers call the play button on a video.
+  openVideo:
+    type: string
+    label: Link for videos that can't be played here
+    description: Shown for a video link the site can't turn into a player. It opens the video in a new tab.
+
+# ---- What can be edited -------------------------------------------------------
+content:
+  # ===========================================================================
+  # ARTWORK
+  # ===========================================================================
+  - name: artwork
+    label: Artwork
+    type: group
+    items:
+      # ---- Gallery pieces: content/gallery/*.yml ------------------------------
+      - name: gallery
+        label: Gallery pieces
+        type: collection
+        path: content/gallery
+        format: yaml
+        # A piece has no field that is always filled in with words (titles are
+        # optional and most pieces are untitled), so a file made here is named
+        # after the date and time it was created, plus the title when there is
+        # one: 2026-08-15-143205-night-market.yml . The name of a gallery file
+        # is never shown on the site; it only has to be unique.
+        filename: "{year}-{month}-{day}-{hour}{minute}{second}-{fields.title}.yml"
+        exclude: [_example.yml]
+        view:
+          fields: [image, description, date, tags, nsfw]
+          primary: description
+          sort: [date, description]
+          search: [description, title, tags, series]
+          default:
+            sort: date
+            order: desc
+        fields:
+          - name: image
+            label: Picture
+            type: image
+            required: true
+            description: Upload the web-sized copy of the piece (about 1600-2400 px on the long side, under 800 KB), or pick one already uploaded.
+            options:
+              path: public/art/gallery
+          - name: description
+            label: Description
+            type: text
+            description: A sentence or two shown beside the piece when a visitor opens it. Leave empty for none.
+          - name: date
+            label: Month it was made
+            type: date
+            required: true
+            description: Pick any day in the right month. Only the year and month are kept (for example 2026-08). The newest pieces are shown first.
+            options:
+              format: yyyy-MM
+          - name: tags
+            label: Tags
+            type: string
+            list: true
+            description: One tag per row, for example anatomy, character design, sketchbook. Every tag becomes a filter button on the Work page by itself. Capital letters don't matter. To add to an existing button, spell the tag the same way.
+          - name: nsfw
+            component: nsfw
+          - name: series
+            label: Series (optional)
+            type: string
+            description: "If this piece belongs to a series, type the series' file name without .yml, for example crowned-figure. You can see the file names under Artwork > Series. Leave empty otherwise."
+            pattern:
+              regex: "^[a-z0-9-]*$"
+              message: "Lowercase letters, numbers and hyphens only, for example crowned-figure"
+          - name: title
+            label: Title (optional)
+            type: string
+            description: Pieces are shown untitled. A title is only read aloud by screen readers in place of "Artwork by (your name)".
+          - name: credit
+            label: Credit line (optional)
+            type: string
+            description: A short line shown with the piece, for example the client or project it was made for.
+
+      # ---- Series: content/series/*.yml ---------------------------------------
+      - name: series
+        label: Series
+        type: collection
+        path: content/series
+        format: yaml
+        # The file name of a series is its web address ( /series/<name>/ ) and
+        # is what a gallery piece types into its "Series" box. Series usually
+        # have no title, so the name can't be made from one. The "Filename" box
+        # is therefore shown in the form: it starts as
+        # series-<today's date>.yml and should be changed to a short name such
+        # as crowned-figure.yml when the series is created.
+        filename:
+          template: "series-{year}-{month}-{day}.yml"
+          field: true
+        exclude: [_example.yml]
+        view:
+          fields: [order, intro, title]
+          primary: intro
+          sort: [order, title]
+          search: [title, intro]
+          default:
+            sort: order
+            order: asc
+        fields:
+          - name: order
+            label: Position
+            type: number
+            description: "1 comes first, 2 second, and so on. The Filename box is this series' web address and the name gallery pieces use: when you create a series, change it to a short name in lowercase with hyphens, ending in .yml (for example crowned-figure.yml). Don't rename it later, or the pieces in it lose their series."
+            options:
+              min: 0
+          - name: title
+            label: Title (optional)
+            type: string
+            description: The series' name on the Work page and on its own page. Leave empty and it is called "Series 01", "Series 02" and so on, by position.
+          - name: intro
+            label: Intro
+            type: text
+            description: A short paragraph shown at the top of the series' page.
+
+      # ---- Characters: content/characters/*.yml -------------------------------
+      - name: characters
+        label: Characters
+        type: collection
+        path: content/characters
+        format: yaml
+        # The file name is the character's web address ( /characters/<name>/ ).
+        # It is made from the name the first time the character is saved:
+        # "Sister Maru" becomes sister-maru.yml .
+        filename: "{fields.name}.yml"
+        exclude: [_example.yml]
+        view:
+          fields: [thumbnail, name, species, order, nsfw]
+          primary: name
+          sort: [order, name]
+          search: [name, species, description]
+          default:
+            sort: order
+            order: asc
+        fields:
+          - name: name
+            label: Name
+            type: string
+            required: true
+            description: The character's web address is made from this name the first time you save (Sister Maru becomes /characters/sister-maru/). Changing the name later does not change the address.
+          - name: species
+            label: Species or type (optional)
+            type: string
+            description: A short line shown under the name.
+          - name: description
+            label: About this character
+            type: text
+            description: Their story or notes. Leave an empty line between paragraphs. The first paragraph is also shown on the homepage.
+          - name: thumbnail
+            label: Small picture for the list
+            type: image
+            description: The picture on the Characters list. Leave empty to use the first picture below.
+            options:
+              path: public/art/characters
+          - name: nsfw
+            component: nsfw
+            label: 18+ (adult) - the whole character
+            description: Turn on to hide this character's whole page until the visitor confirms they are 18 or older. To hide single pictures only, use the switch on each picture below.
+          - name: order
+            label: Position
+            type: number
+            description: 1 comes first, 2 second, and so on. Characters without a number go last.
+            options:
+              min: 0
+          - name: images
+            label: Pictures
+            type: object
+            description: The character's pictures, in the order they are shown. Keep each character's files in their own folder inside the characters folder.
+            list:
+              collapsible:
+                collapsed: false
+                summary: "Picture {index}"
+            fields:
+              - name: image
+                label: Picture
+                type: image
+                required: true
+                options:
+                  path: public/art/characters
+              - name: label
+                label: What it shows (optional)
+                type: string
+                description: A few words such as reference sheet or expressions. Not shown on the page; read aloud by screen readers.
+              - name: nsfw
+                component: nsfw
+
+      # ---- Process breakdowns: content/process/*.yml --------------------------
+      - name: process
+        label: Process breakdowns
+        type: collection
+        path: content/process
+        format: yaml
+        # Named after the title: "Crawl Study" becomes crawl-study.yml .
+        filename: "{fields.title}.yml"
+        exclude: [_example.yml]
+        view:
+          fields: [title, order, nsfw]
+          primary: title
+          sort: [order, title]
+          search: [title, intro]
+          default:
+            sort: order
+            order: asc
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+            description: The name of the piece this breakdown belongs to.
+          - name: intro
+            label: Intro (optional)
+            type: text
+            description: A short paragraph shown with the breakdown.
+          - name: nsfw
+            component: nsfw
+          - name: order
+            label: Position
+            type: number
+            description: 1 comes first. The first all-ages breakdown is also the one shown on the homepage.
+            options:
+              min: 0
+          - name: stages
+            label: Stages
+            type: object
+            description: The steps of the piece from first to last, for example Gesture, Line work, Flats, Light, Render. A breakdown with no stages is not shown.
+            list:
+              collapsible:
+                collapsed: false
+                summary: "{index}. {name}"
+            fields:
+              - name: image
+                label: Picture
+                type: image
+                required: true
+                description: The piece at this stage. Export every stage at the same size so they line up.
+              - name: name
+                label: Stage name
+                type: string
+                required: true
+                description: One or two words, for example Gesture.
+              - name: caption
+                label: Your commentary (optional)
+                type: text
+                description: What you were doing or thinking at this stage.
+
+  # ===========================================================================
+  # POSTS
+  # ===========================================================================
+  - name: posts
+    label: Posts
+    type: group
+    items:
+      # ---- Updates: content/updates/*.md --------------------------------------
+      - name: updates
+        label: Updates
+        type: collection
+        path: content/updates
+        format: yaml-frontmatter
+        # Named after the update's date and title: 2026-08-15-new-prints.md
+        filename: "{fields.date}-{fields.title}.md"
+        exclude: [_example.md]
+        view:
+          fields: [title, date, nsfw]
+          primary: title
+          sort: [date, title]
+          search: [title]
+          default:
+            sort: date
+            order: desc
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: date
+            label: Date
+            type: date
+            required: true
+            description: The newest update is shown first.
+            options:
+              format: yyyy-MM-dd
+          - name: body
+            label: Text
+            type: rich-text
+            description: What you want to say. Headings, bold, lists and links all work.
+            options:
+              format: markdown
+          - name: image
+            label: Picture (optional)
+            type: image
+            description: One picture shown with the update.
+            options:
+              path: public/art/updates
+          - name: imageAlt
+            label: What the picture shows (optional)
+            type: string
+            description: A few words for screen readers. When empty, the title is used.
+          - name: video
+            label: Video link (optional)
+            type: string
+            description: "Paste a YouTube, Twitch, TikTok or Vimeo link and the update gets a player."
+            pattern:
+              regex: "^(https?://.+)?$"
+              message: "Paste the full link, starting with https://"
+          - name: nsfw
+            component: nsfw
+
+      # ---- Videos and streams: content/videos/*.yml ---------------------------
+      - name: videos
+        label: Videos and streams
+        type: collection
+        path: content/videos
+        format: yaml
+        # Named after the video's date and title: 2026-08-15-painting-stream.yml
+        filename: "{fields.date}-{fields.title}.yml"
+        exclude: [_example.yml]
+        view:
+          fields: [title, kind, date, nsfw]
+          primary: title
+          sort: [date, title]
+          search: [title, description]
+          default:
+            sort: date
+            order: desc
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: url
+            label: Link
+            type: string
+            required: true
+            description: "Paste the link to the video on YouTube, Twitch, TikTok or Vimeo. The site turns it into a player."
+            pattern:
+              regex: "^https?://.+"
+              message: "Paste the full link, starting with https://"
+          - name: kind
+            label: Kind
+            type: select
+            default: video
+            description: Choose stream for a recording of a live stream and video for everything else. The Videos page has one section for each.
+            options:
+              values: [video, stream]
+          - name: date
+            label: Date
+            type: date
+            required: true
+            description: The newest is shown first.
+            options:
+              format: yyyy-MM-dd
+          - name: description
+            label: Description (optional)
+            type: text
+            description: A sentence or two shown with the video.
+          - name: nsfw
+            component: nsfw
+
+  # ===========================================================================
+  # PAGES
+  # ===========================================================================
+  - name: pages
+    label: Pages
+    type: group
+    items:
+      # ---- Home: content/pages/home.yml ---------------------------------------
+      - name: page-home
+        label: Home
+        type: file
+        path: content/pages/home.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: featured
+            label: Selected work strip
+            type: object
+            description: 3 to 6 of your best pieces, in display order. Keep this strip all-ages - a picture marked 18+ is never shown here. If you list fewer than 6, the newest gallery pieces fill the gaps.
+            list:
+              collapsible:
+                collapsed: false
+                summary: "Picture {index}"
+            fields:
+              - name: image
+                label: Picture
+                type: image
+                required: true
+                options:
+                  path: public/art/featured
+              - name: title
+                label: What it shows (optional)
+                type: string
+                description: Not shown on the page; read aloud by screen readers.
+              - name: nsfw
+                component: nsfw
+                description: A picture marked 18+ is left out of the homepage strip.
+          - name: text
+            label: Wording on this page
+            type: object
+            fields:
+              - name: hero
+                label: Top of the page (your name and the big drawing)
+                type: object
+                fields:
+                  - name: contactButton
+                    label: Button under your name
+                    type: string
+                    description: It opens an email to you.
+                  - name: emailSubject
+                    label: Subject line of that email
+                    type: string
+                  - name: imageAlt
+                    label: Description of the hero drawing (screen readers)
+                    type: string
+                    description: "{artist} is replaced with your artist name."
+                  - name: drawOnLabel
+                    label: Description when the drawing draws itself in (screen readers)
+                    type: string
+                    description: "Used instead when the hero is an animated line drawing (hero.svg). {artist} is replaced with your artist name."
+                  - name: stagesLabel
+                    label: Description when the hero is built up in stages (screen readers)
+                    type: string
+                    description: "Used instead when the hero is the set of construction-stage pictures. {artist} is replaced with your artist name."
+              - name: selectedWork
+                label: Selected work section
+                type: object
+                fields:
+                  - name: title
+                    label: Heading
+                    type: string
+                  - name: link
+                    label: Link to the Work page
+                    type: string
+              - name: process
+                label: Process section
+                type: object
+                fields:
+                  - name: title
+                    label: Heading
+                    type: string
+                  - name: link
+                    label: Link to the Process page
+                    type: string
+                  - name: stageAlt
+                    label: Description of each stage picture (screen readers)
+                    type: string
+                    description: "{name} is replaced with the stage's name, giving for example Gesture stage."
+                  - name: openLabel
+                    label: Name of the strip (screen readers)
+                    type: string
+                    description: What screen readers say for the strip, which links to the Process page.
+              - name: characters
+                label: Characters section
+                type: object
+                fields:
+                  - name: title
+                    label: Heading
+                    type: string
+                  - name: link
+                    label: Link to the Characters page
+                    type: string
+                  - name: open
+                    label: Link to the character shown (screen readers)
+                    type: string
+              - name: credits
+                label: Credits section
+                type: object
+                fields:
+                  - name: title
+                    label: Heading
+                    type: string
+              - name: contact
+                label: Contact section
+                type: object
+                description: Which of the open and closed lines shows follows the switch on the Commissions page.
+                fields:
+                  - name: label
+                    label: Name of this section (screen readers)
+                    type: string
+                    description: Not shown on the page.
+                  - name: open
+                    label: Line shown while commissions are open
+                    type: string
+                  - name: closed
+                    label: Line shown while commissions are closed
+                    type: string
+                  - name: emailSubject
+                    label: Subject line of the email button
+                    type: string
+                  - name: linkOpen
+                    label: Link to the Commissions page while open
+                    type: string
+                  - name: linkClosed
+                    label: Link to the Commissions page while closed
+                    type: string
+
+      # ---- Work (gallery) page: content/pages/gallery.yml ---------------------
+      - name: page-gallery
+        label: Work (gallery page)
+        type: file
+        path: content/pages/gallery.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: firstTag
+            label: Tag that is always listed first
+            type: string
+            description: Tags become filter buttons by themselves. This one always comes first.
+          - name: lastTag
+            label: Tag that is always listed last
+            type: string
+          - name: text
+            label: Wording on this page
+            type: object
+            fields:
+              - name: title
+                label: Page heading
+                type: string
+              - name: all
+                label: Filter button that shows everything
+                type: string
+              - name: series
+                label: Label in front of the series buttons
+                type: string
+              - name: openSeries
+                label: Link to a series' own page
+                type: string
+              - name: empty
+                label: Message when a category has nothing in it
+                type: string
+              - name: backToGallery
+                label: Series page - link back to the gallery
+                type: string
+              - name: seriesEmpty
+                label: Series page - message when nothing can be shown
+                type: string
+              - name: untitledSeries
+                label: Name for a series without a title
+                type: string
+                description: "{n} is replaced with the series' number (01, 02 ...)."
+              - name: seoTitle
+                component: seoTitle
+              - name: seoDescription
+                component: seoDescription
+              - name: seoSeries
+                label: Search engines - description of a series page
+                type: string
+                description: "{intro} is replaced with the series' own intro text and {artist} with your artist name."
+              - name: accessibility
+                label: Screen-reader wording (rarely needs changing)
+                type: object
+                description: Read aloud by screen readers on this page. Not shown on screen.
+                fields:
+                  - name: filterByCategory
+                    label: Name of the row of category buttons
+                    type: string
+                  - name: filterBySeries
+                    label: Name of the row of series buttons
+                    type: string
+                  - name: lightbox
+                    label: Name of the full-screen view of a piece
+                    type: string
+                  - name: closeLightbox
+                    label: The X button that closes that view
+                    type: string
+                  - name: otherSeries
+                    label: Series page - name of the previous / next links
+                    type: string
+
+      # ---- Process page: content/pages/process.yml ----------------------------
+      - name: page-process
+        label: Process
+        type: file
+        path: content/pages/process.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: autoplayMs
+            label: Time each stage stays up when playing
+            type: number
+            description: In milliseconds. 1000 is one second.
+            options:
+              min: 100
+          - name: text
+            label: Wording on this page
+            type: object
+            fields:
+              - name: title
+                label: Page heading
+                type: string
+              - name: galleryLink
+                label: Link to the gallery (top corner)
+                type: string
+              - name: stageCount
+                label: Number of stages
+                type: string
+                description: "{n} is replaced with the number of stages in the breakdown."
+              - name: play
+                label: Play button
+                type: string
+              - name: pause
+                label: Pause button
+                type: string
+              - name: replay
+                label: Replay button
+                type: string
+              - name: lockedTitle
+                label: 18+ breakdown - heading shown instead
+                type: string
+                description: Shown in place of an adult breakdown until the visitor confirms 18+.
+              - name: lockedBody
+                label: 18+ breakdown - message shown instead
+                type: text
+              - name: seoTitle
+                component: seoTitle
+              - name: seoDescription
+                component: seoDescription
+              - name: accessibility
+                label: Screen-reader wording (rarely needs changing)
+                type: object
+                description: "Read aloud by screen readers and shown when a picture can't load. {title} is the breakdown's title, {name} the stage's name, {n} the stage's number and {total} how many stages there are."
+                fields:
+                  - name: playLabel
+                    label: Play button
+                    type: string
+                  - name: pauseLabel
+                    label: Pause button
+                    type: string
+                  - name: stageLabel
+                    label: Announcement of the stage being shown
+                    type: string
+                  - name: stageAlt
+                    label: Description of a stage picture
+                    type: string
+
+      # ---- Characters page: content/pages/characters.yml ----------------------
+      - name: page-characters
+        label: Characters
+        type: file
+        path: content/pages/characters.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: text
+            label: Wording on this page
+            type: object
+            fields:
+              - name: title
+                label: Page heading
+                type: string
+              - name: backToList
+                label: Character page - link back to the list
+                type: string
+              - name: counter
+                label: Counter under the big picture
+                type: string
+                description: "{n} is replaced with the picture's number and {total} with how many there are."
+              - name: lockedTitle
+                label: 18+ character - heading shown instead
+                type: string
+                description: Shown in place of an adult-only character until the visitor confirms 18+.
+              - name: lockedBody
+                label: 18+ character - message shown instead
+                type: text
+              - name: lockedButton
+                label: 18+ character - button
+                type: string
+              - name: seoTitle
+                component: seoTitle
+              - name: seoDescription
+                component: seoDescription
+              - name: seoCharacter
+                label: Search engines - description of a character's page
+                type: string
+                description: "{name} is replaced with the character's name and {artist} with your artist name."
+              - name: seoCharacterAdult
+                label: Search engines - description of an 18+ character's page
+                type: string
+                description: "{name} is replaced with the character's name."
+              - name: accessibility
+                label: Screen-reader wording (rarely needs changing)
+                type: object
+                fields:
+                  - name: viewPlate
+                    label: The small picture buttons under the big picture
+                    type: string
+                    description: "{n} is replaced with the picture's number."
+
+      # ---- Videos page: content/pages/videos.yml ------------------------------
+      - name: page-videos
+        label: Videos
+        type: file
+        path: content/pages/videos.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: youtubeUrl
+            label: Your YouTube channel
+            type: string
+            description: "Shown as a link at the top of the page. Leave empty to hide it."
+            pattern:
+              regex: "^(https?://.+)?$"
+              message: "Paste the full link, starting with https://"
+          - name: twitchUrl
+            label: Your Twitch channel
+            type: string
+            description: "Shown as a link at the top of the page. Leave empty to hide it."
+            pattern:
+              regex: "^(https?://.+)?$"
+              message: "Paste the full link, starting with https://"
+          - name: tiktokUrl
+            label: Your TikTok profile
+            type: string
+            description: "Shown as a link at the top of the page. Leave empty to hide it."
+            pattern:
+              regex: "^(https?://.+)?$"
+              message: "Paste the full link, starting with https://"
+          - name: tiktokShown
+            label: TikTok - how many to show
+            type: number
+            description: Only matters once your TikToks are brought over automatically (setup guide in docs/tiktok-setup.md). How many of your newest TikToks to show. 0 hides the TikTok section.
+            options:
+              min: 0
+          - name: tiktokAdult
+            label: TikTok - treat every TikTok as 18+
+            type: boolean
+            description: Turn on to hide every TikTok until the visitor confirms 18+.
+          - name: tiktokHide
+            label: TikTok - videos to leave off the site
+            type: string
+            list: true
+            description: "Paste the link of each TikTok you don't want shown, one per row, for example https://www.tiktok.com/@you/video/7301234567890123456"
+          - name: text
+            label: Wording on this page
+            type: object
+            fields:
+              - name: title
+                label: Page heading
+                type: string
+              - name: intro
+                label: Line under the heading (optional)
+                type: text
+              - name: streamsTitle
+                label: Heading of the streams section
+                type: string
+                description: A section with nothing in it is hidden.
+              - name: videosTitle
+                label: Heading of the videos section
+                type: string
+              - name: tiktokTitle
+                label: Heading of the TikTok section
+                type: string
+              - name: youtubeLink
+                label: Link to your YouTube channel
+                type: string
+              - name: twitchLink
+                label: Link to your Twitch channel
+                type: string
+              - name: tiktokLink
+                label: Link to your TikTok profile
+                type: string
+              - name: watchOnTiktok
+                label: Link under each TikTok
+                type: string
+              - name: play
+                component: playVideo
+              - name: open
+                component: openVideo
+              - name: empty
+                label: Message when there are no videos
+                type: string
+              - name: seoTitle
+                component: seoTitle
+              - name: seoDescription
+                component: seoDescription
+
+      # ---- Updates page: content/pages/updates.yml ----------------------------
+      - name: page-updates
+        label: Updates
+        type: file
+        path: content/pages/updates.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: xUrl
+            label: Your X (Twitter) profile
+            type: string
+            description: "For example https://x.com/yourname . Shown as a link by your X posts. Leave empty to hide it."
+            pattern:
+              regex: "^(https?://.+)?$"
+              message: "Paste the full link, starting with https://"
+          - name: xShown
+            label: X - how many posts to show
+            type: number
+            description: Only matters once your X posts are brought over automatically (setup guide in docs/x-setup.md). How many of your newest X posts to show. 0 hides the section.
+            options:
+              min: 0
+          - name: xAdultMarker
+            label: X - text that marks a post as 18+
+            type: string
+            description: Posts that X itself marks as sensitive are always hidden until the visitor confirms 18+. On top of that, any post whose text contains this is hidden too. Leave empty to switch this off.
+          - name: xAllAdult
+            label: X - treat every post as 18+
+            type: boolean
+            description: Turn on to hide every X post until the visitor confirms 18+.
+          - name: xHide
+            label: X - posts to leave off the site
+            type: string
+            list: true
+            description: "Paste the link of each post you don't want shown, one per row, for example https://x.com/you/status/1861234567890123456"
+          - name: text
+            label: Wording on this page
+            type: object
+            fields:
+              - name: title
+                label: Page heading
+                type: string
+              - name: intro
+                label: Line under the heading (optional)
+                type: text
+              - name: empty
+                label: Message when there are no updates
+                type: string
+              - name: xTitle
+                label: Heading above your X posts
+                type: string
+              - name: xProfileLink
+                label: Link to your X profile, next to that heading
+                type: string
+              - name: viewOnX
+                label: Link under each X post
+                type: string
+              - name: xVideo
+                label: Label on an X post with a video
+                type: string
+                description: The video itself plays on X.
+              - name: play
+                component: playVideo
+              - name: open
+                component: openVideo
+              - name: seoTitle
+                component: seoTitle
+              - name: seoDescription
+                component: seoDescription
+
+      # ---- Patreon page: content/pages/patreon.yml ----------------------------
+      - name: page-patreon
+        label: Patreon
+        type: file
+        path: content/pages/patreon.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: patreonUrl
+            label: Your Patreon page
+            type: string
+            description: "The address of your Patreon page, for example https://www.patreon.com/yourname"
+            pattern:
+              regex: "^(https?://.+)?$"
+              message: "Paste the full link, starting with https://"
+          - name: adultMarker
+            label: Text that marks a post as 18+
+            type: string
+            description: Any public post whose title contains this text is hidden until the visitor confirms 18+. Leave empty to switch this off.
+          - name: allPostsAdult
+            label: Treat every Patreon post as 18+
+            type: boolean
+            description: Turn on to hide every public Patreon post until the visitor confirms 18+.
+          - name: hide
+            label: Posts to leave off the site
+            type: string
+            list: true
+            description: "Paste the link of each post you don't want shown, one per row, for example https://www.patreon.com/posts/some-post-12345"
+          - name: pictures
+            label: Pictures to add to a post
+            type: object
+            description: Patreon only hands over pictures that sit inside the text of a post, so a post's cover or gallery pictures don't come across by themselves. Add the post here with the pictures to show. Patron-only posts never show pictures.
+            list:
+              collapsible:
+                collapsed: false
+                summary: "{post}"
+            fields:
+              - name: post
+                label: Link of the post
+                type: string
+                required: true
+                description: "Paste the post's link, for example https://www.patreon.com/posts/some-post-12345"
+              - name: images
+                label: Pictures
+                type: image
+                list: true
+                description: Upload the pictures to show on that post, in order.
+                options:
+                  path: public/art/patreon
+          - name: text
+            label: Wording on this page
+            type: object
+            fields:
+              - name: title
+                label: Page heading
+                type: string
+              - name: intro
+                label: Line under the heading (optional)
+                type: text
+              - name: visitButton
+                label: Button to your Patreon page
+                type: string
+              - name: lockedLabel
+                label: Label on a patron-only post
+                type: string
+              - name: lockedLink
+                label: Link on a patron-only post
+                type: string
+              - name: publicLink
+                label: Link on a public post
+                type: string
+              - name: play
+                component: playVideo
+              - name: open
+                component: openVideo
+              - name: empty
+                label: Message when there are no posts
+                type: string
+              - name: seoTitle
+                component: seoTitle
+              - name: seoDescription
+                component: seoDescription
+
+      # ---- Commissions page: content/pages/commissions.yml --------------------
+      - name: page-commissions
+        label: Commissions (open / closed, tiers, terms)
+        type: file
+        path: content/pages/commissions.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: commissionsOpen
+            label: Commissions are open
+            type: boolean
+            description: THE SWITCH. On means open, off means closed. The header, the homepage and the Commissions page all follow it.
+          - name: howToOrder
+            label: How to order
+            type: text
+            description: Shown at the top of the page while you're open.
+          - name: pricingSheet
+            label: Pricing sheet picture (optional)
+            type: image
+            description: A single graphic listing your tiers and prices, if you use one. PNG keeps small text sharp.
+            options:
+              path: public/art/commissions
+          - name: tiers
+            label: Tiers
+            type: object
+            description: Your tiers, in display order. The section is hidden while there are none.
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{name}"
+            fields:
+              - name: name
+                label: Tier name
+                type: string
+                required: true
+                description: For example Sketch.
+              - name: description
+                label: What the client gets
+                type: text
+              - name: priceFrom
+                label: Price from
+                type: number
+                description: The number only, for example 40. Leave empty to quote per piece.
+                options:
+                  min: 0
+              - name: currency
+                label: Currency sign
+                type: string
+                description: "Shown in front of the price, for example $"
+              - name: priceNote
+                label: Note shown when there is no price
+                type: string
+                description: For example quoted per piece.
+              - name: examples
+                label: Example pictures
+                type: object
+                list:
+                  collapsible:
+                    collapsed: false
+                    summary: "Example {index}"
+                fields:
+                  - name: image
+                    label: Picture
+                    type: image
+                    required: true
+                    options:
+                      path: public/art/commissions
+                  - name: nsfw
+                    component: nsfw
+          - name: willDraw
+            label: I will draw
+            type: string
+            list: true
+            description: Things you're happy to draw, one per row. Hidden while empty.
+          - name: wontDraw
+            label: I will not draw
+            type: string
+            list: true
+            description: Your hard nos, one per row. Hidden while empty.
+          - name: terms
+            label: Terms
+            type: text
+            list: true
+            description: One short sentence per row. Each becomes a numbered point. Hidden while empty.
+          - name: text
+            label: Wording on this page
+            type: object
+            fields:
+              - name: title
+                label: Page heading
+                type: string
+              - name: statusOpen
+                label: Status line while open
+                type: string
+              - name: statusClosed
+                label: Status line while closed
+                type: string
+              - name: closedWithDetails
+                label: Notice while closed, when the page lists tiers or terms
+                type: text
+              - name: closedNoDetails
+                label: Notice while closed, when the page lists nothing yet
+                type: text
+              - name: from
+                label: Small word next to a price
+                type: string
+              - name: willDrawTitle
+                label: Heading of the "I will draw" list
+                type: string
+              - name: wontDrawTitle
+                label: Heading of the "I will not draw" list
+                type: string
+              - name: termsTitle
+                label: Heading of the terms
+                type: string
+              - name: contactTitle
+                label: Heading of the contact section
+                type: string
+              - name: contactWithTiers
+                label: Line under Contact when you have tiers listed
+                type: string
+              - name: contactNoTiers
+                label: Line under Contact when you have no tiers listed
+                type: string
+              - name: emailSubject
+                label: Subject line of the email button
+                type: string
+              - name: pricingSheetAlt
+                label: Description of the pricing sheet (screen readers)
+                type: string
+              - name: exampleAlt
+                label: Description of an example picture (screen readers)
+                type: string
+                description: "{tier} is replaced with the tier's name."
+              - name: seoTitle
+                component: seoTitle
+              - name: seoDescription
+                component: seoDescription
+
+      # ---- About page: content/pages/about.yml --------------------------------
+      - name: page-about
+        label: About
+        type: file
+        path: content/pages/about.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: bio
+            label: Your bio
+            type: text
+            description: Leave an empty line between paragraphs. The first paragraph is shown larger.
+          - name: portrait
+            label: Picture in the contact panel (optional)
+            type: image
+          - name: portraitAlt
+            label: What that picture shows
+            type: string
+            description: A few words for screen readers.
+          - name: whatIDo
+            label: What I do
+            type: object
+            description: One entry per thing you offer. The section is hidden while there are none.
+            list:
+              collapsible:
+                collapsed: false
+                summary: "{title}"
+            fields:
+              - name: title
+                label: Heading
+                type: string
+                required: true
+              - name: text
+                label: Text
+                type: text
+          - name: text
+            label: Wording on this page
+            type: object
+            fields:
+              - name: title
+                label: Page heading
+                type: string
+              - name: creditsTitle
+                label: Heading of the credits
+                type: string
+              - name: whatIDoTitle
+                label: Heading of the "What I do" list
+                type: string
+              - name: contactTitle
+                label: Heading of the contact panel
+                type: string
+              - name: contactNote
+                label: Line above your email address
+                type: string
+              - name: emailSubject
+                label: Subject line of the email button
+                type: string
+              - name: seoTitle
+                component: seoTitle
+              - name: seoDescription
+                component: seoDescription
+
+  # ===========================================================================
+  # SITE SETTINGS
+  # ===========================================================================
+  # Called "Site settings" because Pages CMS has its own "Settings" page
+  # (the editor for this file).
+  - name: site-settings
+    label: Site settings
+    type: group
+    items:
+      # ---- Site details: content/site.yml -------------------------------------
+      - name: site
+        label: Site details (name, email, links)
+        type: file
+        path: content/site.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: artistName
+            label: Artist name
+            type: string
+            required: true
+            description: Used in page titles, the footer copyright and image descriptions.
+          - name: logoText
+            label: Lettered name
+            type: string
+            required: true
+            description: The big name in the header, the hero and the footer.
+          - name: browserTitle
+            label: Browser tab title
+            type: string
+            required: true
+            description: What the browser tab says on the homepage.
+          - name: siteName
+            label: Site name in link previews
+            type: string
+            required: true
+            description: The site's name when a link is shared on Discord, X and so on.
+          - name: tagline
+            label: Tagline
+            type: string
+            description: One line used in link previews and search results.
+          - name: roles
+            label: Disciplines
+            type: string
+            list: true
+            description: Shown under your name, separated by dots. 2 to 5 short entries, one per row.
+          - name: email
+            label: Contact email
+            type: string
+            required: true
+            description: Your public contact email. Every email button on the site uses it.
+          - name: siteUrl
+            label: Site address
+            type: string
+            required: true
+            description: Used for link previews and the sitemap.
+            pattern:
+              regex: "^https?://.+"
+              message: "Start with https://"
+          - name: shareImage
+            label: Picture for link previews
+            type: image
+            description: Shown when someone shares a link to the site. It MUST be safe for work. Leave empty for none.
+            options:
+              path: public/art/featured
+          - name: credits
+            label: Credits
+            type: text
+            list: true
+            description: Selected clients, projects or credits, shown on the home and about pages. One per row. Remove them all to hide the section.
+          - name: socials
+            label: Links
+            type: object
+            description: Your links, in the order they appear in the footer and on the about page.
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{label}"
+            fields:
+              - name: label
+                label: Name
+                type: string
+                required: true
+                description: For example Twitter/X.
+              - name: url
+                label: Address
+                type: string
+                required: true
+                description: "The full link, starting with https:// . For an email link write mailto:you@example.com"
+
+      # ---- Colours and hero animation: content/theme.yml ----------------------
+      - name: theme
+        label: Colours and hero animation
+        type: file
+        path: content/theme.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: colors
+            label: Colours
+            type: object
+            description: "Hex colour codes, like #d0a24a. Tip: open one of your pieces, pick a colour with the eyedropper and paste its hex code here. The whole site follows."
+            fields:
+              - name: ink
+                component: hexColour
+                label: Page background
+                description: Near-black, so the artwork carries the colour.
+              - name: surface
+                component: hexColour
+                label: Raised surfaces
+                description: Cards, the header and pop-ups.
+              - name: line
+                component: hexColour
+                label: Borders and dividers
+              - name: bone
+                component: hexColour
+                label: Main text
+              - name: muted
+                component: hexColour
+                label: Dimmed text
+              - name: amber
+                component: hexColour
+                label: Main accent
+                description: Use sparingly.
+              - name: mint
+                component: hexColour
+                label: Second accent
+                description: Keyboard focus outlines and the 18+ marker.
+              - name: rust
+                component: hexColour
+                label: Warning colour
+          - name: hero
+            label: Homepage hero animation
+            type: object
+            description: Times are in milliseconds. 1000 is one second.
+            fields:
+              - name: strokeColor
+                component: hexColour
+                label: Colour the line art draws in with
+              - name: recolorStrokes
+                label: Recolour the line art
+                type: boolean
+                description: On recolours every line in hero.svg to the colour above. Off keeps the drawing's own colours.
+              - name: drawDurationMs
+                label: Length of the drawing animation
+                type: number
+                required: true
+                options:
+                  min: 0
+              - name: textDelayMs
+                label: Pause before your name appears
+                type: number
+                required: true
+                options:
+                  min: 0
+              - name: textStaggerMs
+                label: Gap between your name, the disciplines and the button appearing
+                type: number
+                required: true
+                options:
+                  min: 0
+              - name: parallaxPx
+                label: How far the art drifts with the mouse
+                type: number
+                required: true
+                description: In pixels. 0 switches it off.
+                options:
+                  min: 0
+              - name: particleCount
+                label: Number of drifting ticks behind the hero
+                type: number
+                required: true
+                description: 0 switches them off.
+                options:
+                  min: 0
+              - name: particleSpeed
+                label: Speed of those ticks
+                type: number
+                required: true
+                description: 1 is normal, 0.5 is half speed.
+                options:
+                  min: 0
+              - name: ambientDriftPx
+                label: Gentle sway on phones and tablets
+                type: number
+                required: true
+                description: In pixels. 0 switches it off.
+                options:
+                  min: 0
+
+      # ---- Menu and shared wording: content/labels.yml ------------------------
+      - name: labels
+        label: Menu and shared wording
+        type: file
+        path: content/labels.yml
+        format: yaml
+        operations:
+          delete: false
+        fields:
+          - name: nav
+            label: Menu
+            type: object
+            description: The menu, in display order. Change a name, reorder the rows, or remove a row to take that page out of the menu. Videos, Updates and Patreon only appear once they have something in them.
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{label}"
+            fields:
+              - name: label
+                label: Name in the menu
+                type: string
+                required: true
+              - name: page
+                label: Page it opens
+                type: select
+                required: true
+                options:
+                  values: [gallery, process, characters, videos, updates, patreon, commissions, about]
+          - name: header
+            label: Header
+            type: object
+            description: The status link next to your name. Which one shows follows the switch on the Commissions page.
+            fields:
+              - name: commissionsOpen
+                label: Status link while commissions are open
+                type: string
+              - name: commissionsClosed
+                label: Status link while commissions are closed
+                type: string
+          - name: footer
+            label: Footer
+            type: object
+            fields:
+              - name: rights
+                label: Rights notice
+                type: string
+          - name: ageGate
+            label: 18+ notice
+            type: object
+            description: Shown the first time someone turns adult artwork on.
+            fields:
+              - name: notice
+                label: Small line above the heading
+                type: string
+              - name: title
+                label: Heading
+                type: string
+              - name: body
+                label: Message
+                type: text
+              - name: confirm
+                label: Button that confirms 18+
+                type: string
+              - name: deny
+                label: Button that keeps adult work hidden
+                type: string
+              - name: toggleOn
+                label: Switch on adult pages, when on
+                type: string
+              - name: toggleOff
+                label: Switch on adult pages, when off
+                type: string
+              - name: badge
+                label: Marker on adult pieces
+                type: string
+          - name: notFound
+            label: Page-not-found page
+            type: object
+            fields:
+              - name: code
+                label: Big number
+                type: string
+              - name: title
+                label: Heading
+                type: string
+              - name: body
+                label: Message
+                type: string
+              - name: button
+                label: Button back to the homepage
+                type: string
+          - name: accessibility
+            label: Screen-reader wording (rarely needs changing)
+            type: object
+            description: Read aloud by screen readers and shown when a picture can't load.
+            fields:
+              - name: artworkAlt
+                label: Description of a piece without a title
+                type: string
+                description: "{artist} is replaced with your artist name."
+              - name: openArtwork
+                label: Opening a piece
+                type: string
+              - name: close
+                label: Close button
+                type: string
+              - name: nextPiece
+                label: Next piece button
+                type: string
+              - name: previousPiece
+                label: Previous piece button
+                type: string
+              - name: openMenu
+                label: Open the menu (phones)
+                type: string
+              - name: closeMenu
+                label: Close the menu (phones)
+                type: string
+              - name: showAdult
+                label: The 18+ switch
+                type: string
+              - name: socialLinks
+                label: Name of your list of links
+                type: string

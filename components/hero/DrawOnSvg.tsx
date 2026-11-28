@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { theme } from "@/content/theme";
+import { useSite } from "@/components/SiteContext";
 
 // The classical atelier draw-on: every stroked path in the artist's
 // hero.svg is measured, hidden behind a full dash offset, then animated
@@ -13,14 +13,20 @@ export default function DrawOnSvg({
   markup,
   onDone,
   reduced,
+  label,
 }: {
   markup: string;
   onDone: () => void;
   reduced: boolean;
+  /** What screen readers say for the drawing (from content/pages/home.yml). */
+  label: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
+  // Read as plain values so the effect below only restarts when one of
+  // them actually changes (they are fixed for the life of the page).
+  const { recolorStrokes, strokeColor, drawDurationMs } = useSite().theme.hero;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -33,7 +39,6 @@ export default function DrawOnSvg({
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
     svg.style.display = "block";
 
-    const cfg = theme.hero;
     const drawables = Array.from(
       svg.querySelectorAll<SVGGeometryElement>(
         "path, line, polyline, polygon, circle, ellipse, rect"
@@ -49,8 +54,8 @@ export default function DrawOnSvg({
     for (const el of drawables) {
       const style = getComputedStyle(el);
       const hasStroke = style.stroke !== "none" && style.stroke !== "";
-      if (cfg.recolorStrokes && hasStroke) {
-        el.style.stroke = cfg.strokeColor;
+      if (recolorStrokes && hasStroke) {
+        el.style.stroke = strokeColor;
       }
       if (hasStroke && typeof el.getTotalLength === "function") {
         stroked.push(el);
@@ -65,7 +70,7 @@ export default function DrawOnSvg({
       return;
     }
 
-    const total = cfg.drawDurationMs;
+    const total = drawDurationMs;
     const n = Math.max(stroked.length, 1);
     // Each stroke draws for a window, staggered so the whole pass fits
     // in drawDurationMs with generous overlap (atelier ink, not plotter).
@@ -111,14 +116,14 @@ export default function DrawOnSvg({
       clearTimeout(doneTimer);
       anims.forEach((a) => a.cancel());
     };
-  }, [markup, reduced]);
+  }, [markup, reduced, recolorStrokes, strokeColor, drawDurationMs]);
 
   return (
     <div
       ref={hostRef}
       className="w-full h-full [&_svg]:mx-auto"
       role="img"
-      aria-label="Figure study by Aethy, drawing itself in"
+      aria-label={label}
       dangerouslySetInnerHTML={{ __html: markup }}
     />
   );

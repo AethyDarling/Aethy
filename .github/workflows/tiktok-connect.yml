@@ -1,0 +1,145 @@
+# Connects the site to the owner's TikTok account. Run by hand, once (and
+# again whenever TikTok asks for a new connection).
+#
+# The connect page on the site (/connect/tiktok/) sends the owner to TikTok
+# and shows a one-time code afterwards. This workflow swaps that code for
+# TikTok's tokens and stores them as the repository secrets
+# TIKTOK_REFRESH_TOKEN and TIKTOK_ACCESS_TOKEN, which
+# .github/workflows/tiktok-sync.yml then uses and keeps renewed.
+#
+# The code and the tokens are masked and never printed. The code works only
+# once, only for a few minutes, and is useless without the client secret.
+#
+# Setup guide for the site owner: docs/tiktok-setup.md
+name: Connect TikTok
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "The code shown by the connect page (paste it here)"
+        required: true
+        type: string
+      redirect_uri:
+        description: "Address of the connect page (leave as it is)"
+        required: true
+        type: string
+        default: "https://aethy.studio/connect/tiktok/"
+
+permissions:
+  contents: read
+
+# Shares its group with the sync, so the two never write the tokens at the
+# same time: this run waits for a running sync, and the next sync waits for it.
+concurrency:
+  group: tiktok-sync
+  cancel-in-progress: false
+
+jobs:
+  connect:
+    name: Connect TikTok
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Secrets cannot be tested in `if:` directly, so turn them into flags.
+      HAS_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY != '' }}
+      HAS_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET != '' }}
+      HAS_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT != '' }}
+    steps:
+      # Runs before anything else so that a missing secret is reported
+      # without using up the code. The code is read from the event file, not
+      # passed through `env:`, because GitHub prints a step's `env:` values in
+      # the log before a mask can be put on them.
+      - name: Check that everything needed is there
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
+        run: |
+          CODE="$(jq -r '.inputs.code // empty' "$GITHUB_EVENT_PATH")"
+          if [ -n "$CODE" ]; then
+            echo "::add-mask::$CODE"
+            # If the whole address was pasted, hide the code inside it too.
+            INNER="$(printf '%s' "$CODE" | sed -n 's/.*[?&]code=\([^&#]*\).*/\1/p')"
+            if [ -n "$INNER" ]; then echo "::add-mask::$INNER"; fi
+          fi
+
+          MISSING=""
+          if [ "$HAS_CLIENT_KEY" != "true" ]; then MISSING="$MISSING TIKTOK_CLIENT_KEY"; fi
+          if [ "$HAS_CLIENT_SECRET" != "true" ]; then MISSING="$MISSING TIKTOK_CLIENT_SECRET"; fi
+          if [ "$HAS_SECRETS_PAT" != "true" ]; then MISSING="$MISSING GH_SECRETS_PAT"; fi
+          if [ -n "$MISSING" ]; then
+            echo "::error title=Connect TikTok::These secrets are missing:$MISSING. Add them under Settings > Secrets and variables > Actions (see docs/tiktok-setup.md), then get a new code from the connect page and run this again. The code was not used."
+            exit 1
+          fi
+          if [ -z "$CODE" ]; then
+            echo "::error title=Connect TikTok::No code was given. Paste the code shown by the connect page into the \"code\" box."
+            exit 1
+          fi
+
+          for attempt in 1 2 3; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/secrets/public-key" --silent > /dev/null 2>&1; then
+              echo "All secrets are there and GH_SECRETS_PAT works."
+              exit 0
+            fi
+            if [ "$attempt" != "3" ]; then sleep "${PAT_CHECK_WAIT:-3}"; fi
+          done
+          echo "::error title=Connect TikTok::GH_SECRETS_PAT could not reach this repository's secrets (it may have expired, or it is not allowed to read and write Secrets for this repository). Create a new one as described in docs/tiktok-setup.md, then get a new code from the connect page and run this again. The code was not used."
+          exit 1
+
+      - name: Check out the script
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+
+      # The runner's own Node is recent enough for this, and not installing
+      # another one saves time: the code only works for a few minutes.
+      - name: Exchange the code for tokens
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REDIRECT_URI: ${{ inputs.redirect_uri }}
+        run: |
+          TIKTOK_AUTH_CODE="$(jq -r '.inputs.code // empty' "$GITHUB_EVENT_PATH")"
+          export TIKTOK_AUTH_CODE
+          export TIKTOK_TOKEN_OUT="$RUNNER_TEMP/tiktok-tokens.json"
+          node scripts/tiktok-sync.mjs --exchange-code
+
+      - name: Save the tokens
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
+        run: |
+          TOKEN_FILE="$RUNNER_TEMP/tiktok-tokens.json"
+          ACCESS=""
+          REFRESH=""
+          if [ -s "$TOKEN_FILE" ]; then
+            ACCESS="$(jq -r '.access_token // empty' "$TOKEN_FILE")"
+            REFRESH="$(jq -r '.refresh_token // empty' "$TOKEN_FILE")"
+          fi
+          if [ -n "$ACCESS" ]; then echo "::add-mask::$ACCESS"; fi
+          if [ -n "$REFRESH" ]; then echo "::add-mask::$REFRESH"; fi
+          rm -f "$TOKEN_FILE"
+          if [ -z "$ACCESS" ] || [ -z "$REFRESH" ]; then
+            echo "::error title=Connect TikTok::The tokens TikTok sent could not be read. Get a new code from the connect page and run this again."
+            exit 1
+          fi
+
+          # Stores one secret; tries three times before giving up.
+          save_secret() {
+            for attempt in 1 2 3; do
+              if printf '%s' "$2" | gh secret set "$1" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+                return 0
+              fi
+              if [ "$attempt" != "3" ]; then sleep "${SECRET_RETRY_WAIT:-5}"; fi
+            done
+            return 1
+          }
+
+          if save_secret TIKTOK_REFRESH_TOKEN "$REFRESH" && save_secret TIKTOK_ACCESS_TOKEN "$ACCESS"; then
+            echo "::notice title=TikTok is connected::The connection was saved. Now run \"Sync TikTok videos\" once (Actions > Sync TikTok videos > Run workflow), or wait for the next automatic check."
+          else
+            echo "::error title=Connect TikTok::TikTok accepted the code but the tokens could not be stored (is GH_SECRETS_PAT allowed to read and write Secrets for this repository?). Fix GH_SECRETS_PAT as described in docs/tiktok-setup.md, then get a new code from the connect page and run this again."
+            exit 1
+          fi
+
+      - name: Remove temporary files
+        if: always()
+        run: rm -f "$RUNNER_TEMP/tiktok-tokens.json"

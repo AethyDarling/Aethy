@@ -1,0 +1,19 @@
+order: 1
+name: Aethy
+species: Proto Gal!
+description: Aethy is my main mascot, she has been here to help my anatomy development for the last few years!
+thumbnail: /art/characters/aethy/aethy-character-example-7.webp
+nsfw: false
+images:
+  - image: /art/characters/aethy/aethy-character-example-7.webp
+    nsfw: false
+  - image: /art/characters/aethy/aethy-character-example-6.webp
+    nsfw: false
+  - image: /art/characters/aethy/aethy-character-example-8.webp
+    nsfw: false
+  - image: /art/characters/aethy/aethy-character-example-9.webp
+    nsfw: false
+  - image: /art/characters/aethy/aethy-character-example-10.webp
+    nsfw: false
+  - image: /art/characters/aethy/aethy-character-example-5.webp
+    nsfw: false

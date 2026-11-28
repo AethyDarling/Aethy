@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { getHome } from "@/lib/content";
 import HeroStage from "./HeroStage";
 
 // Server component (runs at build time in the static export). It looks at
@@ -10,6 +11,8 @@ import HeroStage from "./HeroStage";
 //   3. hero.webp/png/jpg a finished piece as the centerpiece (slow reveal)
 //   4. nothing yet       a clearly labeled slot, animation system idle
 // It never invents artwork; it only reports what the artist has supplied.
+// It also hands down the hero's wording (the `text: hero:` block of
+// content/pages/home.yml), because client components can't read files.
 
 const HERO_DIR = path.join(process.cwd(), "public", "art", "hero");
 const STAGE_FILES = [
@@ -61,6 +64,7 @@ export default function Hero() {
       stages={stages}
       heroImage={heroImage}
       layers={layers}
+      text={getHome().text.hero}
     />
   );
 }

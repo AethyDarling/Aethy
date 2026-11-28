@@ -1,0 +1,61 @@
+# =============================================================================
+# SITE SETTINGS — who you are and how people reach you.
+# Used everywhere: header, footer, browser tab titles, link previews.
+#
+# Hand-editing rules for every .yml file in this folder:
+#   - Keep the indentation exactly as it is (spaces, never tabs).
+#   - Text containing a colon ( : ) or a hash ( # ) must go "inside quotes".
+#   - A line starting with # is a note. The site ignores it.
+#   - true / false are written without quotes.
+# The full guide is content/README.md.
+# =============================================================================
+
+# Your artist name. Used in page titles, the footer copyright and image descriptions.
+artistName: Aethy
+
+# The big lettered name in the header, the hero and the footer.
+logoText: AETHY
+
+# What the browser tab says on the homepage.
+browserTitle: Aethy, concept artist
+
+# The site's name in link previews (Discord, X, and so on).
+siteName: Aethy Studio
+
+# One line used in link previews and search results.
+tagline: Freelance concept artist. Anatomy first, always.
+
+# Your disciplines, shown under your name as "Concept Work · Anatomy · Realism".
+# 2 to 5 short entries, one per line, each starting with "- ".
+roles:
+  - Concept Work
+  - Anatomy
+  - Realism
+
+# Your public contact email. Every "email me" button on the site uses it.
+email: aethy@aethy.studio
+
+# The site's address. Used for link previews and the sitemap.
+siteUrl: https://aethy.studio
+
+# The picture shown when someone shares a link to the site.
+# MUST be safe for work. A path starting with /art/ . Leave "" for none.
+shareImage: /art/featured/crowned-figure-flats.webp
+
+# Selected clients / projects / credits, shown on the home and about pages.
+# To hide the section, replace the list with:  credits: []
+credits:
+  - "The Aether Codex: author and designer of a physics-based hard-magic system (aethercodex.org)"
+  - "Aethy: original mascot design and ongoing anatomy development"
+
+# Your links, in the order they appear (footer and about page).
+# For an email link, write the url as  mailto:you@example.com
+socials:
+  - label: Twitter/X
+    url: https://x.com/AethyGoob
+  - label: TikTok
+    url: https://www.tiktok.com/@aethygoob
+  - label: YouTube
+    url: https://www.youtube.com/channel/UC3rbBH5DbFhpSPXSI9cqwzA
+  - label: Email
+    url: mailto:aethy@aethy.studio

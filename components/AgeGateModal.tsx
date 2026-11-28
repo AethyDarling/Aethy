@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useSite } from "@/components/SiteContext";
 
 export default function AgeGateModal({
   open,
@@ -13,6 +14,9 @@ export default function AgeGateModal({
   onDeny: () => void;
 }) {
   const confirmRef = useRef<HTMLButtonElement>(null);
+  // The wording comes from content/labels.yml (ageGate).
+  const { labels } = useSite();
+  const text = labels.ageGate;
 
   useEffect(() => {
     if (!open) return;
@@ -42,7 +46,7 @@ export default function AgeGateModal({
           aria-labelledby="agegate-title"
         >
           <button
-            aria-label="Close"
+            aria-label={labels.accessibility.close}
             className="absolute inset-0 bg-ink/85 cursor-default"
             onClick={onDeny}
             tabIndex={-1}
@@ -54,14 +58,12 @@ export default function AgeGateModal({
             exit={{ y: 8, opacity: 0 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="text-sm text-mint mb-4">Content notice</p>
+            <p className="text-sm text-mint mb-4">{text.notice}</p>
             <h2 id="agegate-title" className="font-display text-2xl mb-3">
-              Adult artwork ahead
+              {text.title}
             </h2>
             <p className="text-muted text-sm leading-relaxed mb-7">
-              Some pieces on this site are marked 18+. They stay hidden unless
-              you confirm you're an adult. Your choice lasts for this browser
-              session only.
+              {text.body}
             </p>
             <div className="flex gap-3">
               <button
@@ -69,13 +71,13 @@ export default function AgeGateModal({
                 onClick={onConfirm}
                 className="flex-1 border border-bone bg-bone text-ink font-medium py-2.5 text-sm hover:bg-transparent hover:text-bone transition-colors"
               >
-                I'm 18 or older
+                {text.confirm}
               </button>
               <button
                 onClick={onDeny}
                 className="flex-1 border border-line text-muted py-2.5 text-sm hover:border-bone hover:text-bone transition-colors"
               >
-                Keep it SFW
+                {text.deny}
               </button>
             </div>
           </motion.div>

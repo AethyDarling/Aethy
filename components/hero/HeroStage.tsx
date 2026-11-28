@@ -9,9 +9,9 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { theme } from "@/content/theme";
-import { site } from "@/content/site";
-import { commissions } from "@/content/commissions";
+import type { PageText } from "@/lib/content/defaults";
+import { fill } from "@/lib/text";
+import { useSite } from "@/components/SiteContext";
 import MagneticButton from "@/components/MagneticButton";
 import DrawOnSvg from "./DrawOnSvg";
 import StagedReveal from "./StagedReveal";
@@ -23,7 +23,9 @@ import HeroTicks from "./HeroTicks";
 //   Act 2 (ambient): construction-tick canvas drifts behind everything,
 //     art layers respond to the cursor with parallax (or sway gently on
 //     touch devices), the CTA leans toward the pointer.
-// All timing/strength knobs live in content/theme.ts theme.hero.
+// All timing/strength knobs live in content/theme.yml under `hero:`.
+// The wording comes from content/pages/home.yml (`text: hero:`, passed in
+// as the `text` prop) and the site-wide settings (useSite()).
 // Reduced motion: everything renders in its final state, no animation.
 
 type Layer = { src: string; title: string };
@@ -33,14 +35,18 @@ export default function HeroStage({
   stages,
   heroImage,
   layers,
+  text,
 }: {
   svgMarkup: string | null;
   stages: string[];
   /** A finished piece used as a static centerpiece (slow reveal, no draw-on). */
   heroImage?: string | null;
   layers: Layer[];
+  /** The hero wording from content/pages/home.yml. */
+  text: PageText["home"]["hero"];
 }) {
   const reduced = useReducedMotion() ?? false;
+  const { site, theme, labels, commissionsOpen } = useSite();
   const cfg = theme.hero;
   // Only the animatable forms use the draw-on timing budget; a static
   // centerpiece reveals quickly alongside the text.
@@ -117,7 +123,7 @@ export default function HeroStage({
     <section
       ref={sectionRef}
       className="relative overflow-hidden border-b border-line"
-      aria-label="Aethy, concept artist"
+      aria-label={site.browserTitle}
     >
       {/* Ambient construction-tick field (Act 2). Flat lines, capped cost. */}
       {ambient && !reduced && cfg.particleCount > 0 && (
@@ -128,20 +134,20 @@ export default function HeroStage({
         {/* Identity block: name, disciplines, availability, one action. */}
         <div className="relative z-10 order-2 lg:order-1 text-center lg:text-left">
           <h1 className="font-display text-bone leading-[0.95] text-[clamp(3.5rem,8vw,6.5rem)] tracking-[0.04em]">
-            AETHY
+            {site.logoText}
           </h1>
           <p className="text-muted text-sm sm:text-base mt-4">
             {site.roles.join(" · ")}
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 justify-center lg:justify-start">
             <MagneticButton
-              href={`mailto:${site.email}?subject=${encodeURIComponent("Project inquiry")}`}
+              href={`mailto:${site.email}?subject=${encodeURIComponent(text.emailSubject)}`}
               variant="outline"
             >
-              Contact
+              {text.contactButton}
             </MagneticButton>
             <Link href="/commissions/" className="draw-link text-sm text-muted hover:text-bone">
-              {commissions.commissionsOpen ? "Commissions open" : "Commissions closed"}
+              {commissionsOpen ? labels.header.commissionsOpen : labels.header.commissionsClosed}
             </Link>
           </div>
         </div>
@@ -174,14 +180,24 @@ export default function HeroStage({
           )}
 
           {svgMarkup ? (
-            <DrawOnSvg markup={svgMarkup} onDone={() => setDrawn(true)} reduced={reduced} />
+            <DrawOnSvg
+              markup={svgMarkup}
+              onDone={() => setDrawn(true)}
+              reduced={reduced}
+              label={fill(text.drawOnLabel, { artist: site.artistName })}
+            />
           ) : stages.length > 0 ? (
-            <StagedReveal stages={stages} onDone={() => setDrawn(true)} reduced={reduced} />
+            <StagedReveal
+              stages={stages}
+              onDone={() => setDrawn(true)}
+              reduced={reduced}
+              label={fill(text.stagesLabel, { artist: site.artistName })}
+            />
           ) : heroImage ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={heroImage}
-              alt="Figure study by Aethy"
+              alt={fill(text.imageAlt, { artist: site.artistName })}
               draggable={false}
               className="w-full h-full object-contain select-none"
             />

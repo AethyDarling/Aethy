@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 // Colors resolve to CSS variables that app/layout.tsx sets from
-// content/theme.ts — edit the palette THERE, not here.
+// content/theme.yml — edit the palette THERE, not here.
 // They use the `R G B` channel form so Tailwind opacity modifiers
 // (bg-ink/95, bg-ink/80 …) produce a valid color; layout.tsx also
 // injects the plain hex vars for hand-written CSS in globals.css.
@@ -9,7 +9,7 @@ const config: Config = {
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
-    "./content/**/*.{ts,tsx}",
+    "./lib/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {

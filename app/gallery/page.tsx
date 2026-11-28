@@ -1,19 +1,28 @@
 import type { Metadata } from "next";
-import { gallery, series } from "@/content/gallery";
+import { getGallery, getGalleryPage, getSeries } from "@/lib/content";
 import SectionHeading from "@/components/SectionHeading";
 import GalleryClient from "@/components/gallery/GalleryClient";
 
-export const metadata: Metadata = {
-  title: "Gallery",
-  description:
-    "Finished works and studies by Aethy, anatomy studies, character design, illustration, and reference sheets.",
-};
+export function generateMetadata(): Metadata {
+  const { text } = getGalleryPage();
+  return {
+    title: text.seoTitle,
+    description: text.seoDescription,
+  };
+}
 
 export default function GalleryPage() {
+  const { firstTag, lastTag, text } = getGalleryPage();
   return (
     <div className="container-page pt-16 sm:pt-24">
-      <SectionHeading title="Work" />
-      <GalleryClient pieces={gallery} series={series} />
+      <SectionHeading title={text.title} />
+      <GalleryClient
+        pieces={getGallery()}
+        series={getSeries()}
+        text={text}
+        firstTag={firstTag}
+        lastTag={lastTag}
+      />
     </div>
   );
 }

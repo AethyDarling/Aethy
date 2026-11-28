@@ -1,0 +1,31 @@
+# =============================================================================
+# EXAMPLE SERIES — a template to copy.
+# The site ignores this file because its name starts with an underscore ( _ ).
+#
+# A series groups gallery pieces that belong together (for example the
+# stages of one design). It gets a button on the Work page and its own page.
+#
+# To add a series:
+#   1. Copy this file and rename the copy, for example  crowned-figure.yml
+#      Use lowercase letters, numbers and hyphens only. No spaces, and no
+#      underscore at the start.
+#      The name becomes the web address:  /series/crowned-figure/
+#   2. Fill in the lines below and save.
+#   3. Open each gallery piece that belongs to it (in content/gallery/ ) and
+#      set its "series" line to the same name, without ".yml":
+#        series: crowned-figure
+#
+# Don't rename a series file later without also changing that line in its
+# pieces. The site stops updating and tells you which piece to fix.
+# =============================================================================
+
+# Where this series sits among the others. 1 comes first, 2 second, and so on.
+order: 3
+
+# Optional. The series' name on the Work page and on its own page.
+# Leave "" and it is called "Series 01", "Series 02" ... by position.
+title: ""
+
+# A short paragraph shown at the top of the series' page.
+# Put it in "quotes" if it contains a colon ( : ) or a hash ( # ).
+intro: A short paragraph about what ties these pieces together.

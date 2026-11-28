@@ -1,0 +1,45 @@
+# =============================================================================
+# THEME — the site's colours and the homepage hero animation.
+#
+# Colours are hex codes in quotes, like "#d0a24a". Tip: open one of your
+# pieces, eyedropper a colour, paste the hex here. The whole site follows.
+# =============================================================================
+
+colors:
+  # Page background (near-black, so the artwork carries the colour).
+  ink: "#0a0a0b"
+  # Slightly raised surfaces: cards, header, pop-ups.
+  surface: "#121214"
+  # Thin borders and dividers.
+  line: "#232326"
+  # Main text colour.
+  bone: "#f2f2f0"
+  # Secondary / dimmed text.
+  muted: "#8e8e94"
+  # Main accent. Use sparingly.
+  amber: "#d0a24a"
+  # Second accent (keyboard focus outlines, the 18+ marker).
+  mint: "#7fd6ba"
+  # Warning colour.
+  rust: "#b0512e"
+
+# Homepage hero animation. Times are in milliseconds (1000 = 1 second).
+hero:
+  # Colour the line art draws in with.
+  strokeColor: "#f2f2f0"
+  # true = recolour every line in hero.svg to strokeColor. false = keep the SVG's own colours.
+  recolorStrokes: true
+  # How long the whole drawing animation takes.
+  drawDurationMs: 2600
+  # Pause between the drawing finishing and your name appearing.
+  textDelayMs: 300
+  # Gap between the name / roles / button appearing.
+  textStaggerMs: 140
+  # How far (pixels) the art drifts with the mouse. 0 = off.
+  parallaxPx: 0
+  # Number of drifting construction-line ticks behind the hero. 0 = off.
+  particleCount: 0
+  # Speed of those ticks. 1 = normal, 0.5 = half speed.
+  particleSpeed: 1
+  # Gentle sway (pixels) on phones and tablets. 0 = off.
+  ambientDriftPx: 0

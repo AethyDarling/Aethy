@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import type { GalleryPiece } from "@/content/gallery";
+import type { GalleryPiece } from "@/lib/content/schema";
+import type { PageText } from "@/lib/content/defaults";
+import { fill } from "@/lib/text";
+import { useSite } from "@/components/SiteContext";
 
 // Polished lightbox: keyboard arrows + Escape, swipe/drag to navigate,
 // caption panel with title/description/date/tags. Flat surfaces and
@@ -13,12 +16,15 @@ export default function Lightbox({
   index,
   onClose,
   onNavigate,
+  text,
 }: {
   pieces: GalleryPiece[];
   index: number | null;
   onClose: () => void;
   onNavigate: (i: number) => void;
+  text: PageText["gallery"];
 }) {
+  const { site, labels } = useSite();
   const open = index !== null && index >= 0 && index < pieces.length;
   const piece = open ? pieces[index] : null;
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -58,10 +64,10 @@ export default function Lightbox({
           transition={{ duration: 0.2 }}
           role="dialog"
           aria-modal="true"
-          aria-label="Artwork"
+          aria-label={text.accessibility.lightbox}
         >
           <button
-            aria-label="Close"
+            aria-label={labels.accessibility.close}
             tabIndex={-1}
             className="absolute inset-0 bg-ink/95 cursor-default"
             onClick={onClose}
@@ -76,7 +82,7 @@ export default function Lightbox({
               ref={closeRef}
               onClick={onClose}
               className="text-muted hover:text-bone p-2 -mr-2"
-              aria-label="Close lightbox"
+              aria-label={text.accessibility.closeLightbox}
             >
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
                 <path d="M3 3l12 12M15 3L3 15" stroke="currentColor" strokeWidth="1.5" />
@@ -88,9 +94,9 @@ export default function Lightbox({
           <div className="relative flex-1 min-h-0 flex items-center justify-center p-4 sm:p-8">
             <AnimatePresence mode="wait">
               <motion.img
-                key={piece.file}
-                src={`/art/gallery/${piece.file}`}
-                alt={piece.title ?? "Artwork by Aethy"}
+                key={piece.slug}
+                src={piece.image}
+                alt={piece.title || fill(labels.accessibility.artworkAlt, { artist: site.artistName })}
                 className="relative max-h-full max-w-full object-contain border border-line select-none"
                 draggable={false}
                 initial={{ opacity: 0, x: 24 }}
@@ -107,8 +113,8 @@ export default function Lightbox({
               />
             </AnimatePresence>
 
-            <NavArrow dir={-1} onClick={() => step(-1)} />
-            <NavArrow dir={1} onClick={() => step(1)} />
+            <NavArrow dir={-1} label={labels.accessibility.previousPiece} onClick={() => step(-1)} />
+            <NavArrow dir={1} label={labels.accessibility.nextPiece} onClick={() => step(1)} />
           </div>
 
           {/* Caption */}
@@ -116,7 +122,7 @@ export default function Lightbox({
             <div className="max-w-3xl mx-auto flex flex-wrap items-baseline gap-x-6 gap-y-1.5">
               {piece.nsfw && (
                 <span className="font-sans text-[0.6rem] uppercase tracking-[0.08em] text-mint border border-mint px-1.5 py-0.5">
-                  18+
+                  {labels.ageGate.badge}
                 </span>
               )}
               {piece.credit && (
@@ -143,11 +149,19 @@ export default function Lightbox({
   );
 }
 
-function NavArrow({ dir, onClick }: { dir: 1 | -1; onClick: () => void }) {
+function NavArrow({
+  dir,
+  label,
+  onClick,
+}: {
+  dir: 1 | -1;
+  label: string;
+  onClick: () => void;
+}) {
   return (
     <button
       onClick={onClick}
-      aria-label={dir === 1 ? "Next piece" : "Previous piece"}
+      aria-label={label}
       className={`absolute top-1/2 -translate-y-1/2 ${
         dir === 1 ? "right-2 sm:right-5" : "left-2 sm:left-5"
       } border border-line bg-ink text-muted hover:text-bone hover:border-bone p-3 transition-colors`}

@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Palette values are injected on <html> by app/layout.tsx from content/theme.ts.
+/* Palette values are injected on <html> by app/layout.tsx from content/theme.yml.
    Edit colors THERE, these are only fallbacks so the page never renders unstyled. */
 :root {
   --c-ink: #0a0a0b;
@@ -154,3 +154,148 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==== Update body ==========================================================
+   Typography for the text of an update on /updates/. The text is written as
+   Markdown in content/updates/*.md and arrives here as plain HTML, so it is
+   styled by element rather than with utility classes. Flat: palette colours,
+   hairlines, no rounding. Used by components/updates/UpdateFeed.tsx. */
+.update-body {
+  color: var(--c-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+.update-body > * + * {
+  margin-top: 1.25rem;
+}
+.update-body strong,
+.update-body b {
+  color: var(--c-bone);
+  font-weight: 600;
+}
+.update-body a {
+  color: var(--c-bone);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.update-body a:hover {
+  color: var(--c-muted);
+}
+.update-body h1,
+.update-body h2,
+.update-body h3,
+.update-body h4,
+.update-body h5,
+.update-body h6 {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.15;
+  color: var(--c-bone);
+}
+.update-body h1,
+.update-body h2 {
+  font-size: 1.75rem;
+}
+.update-body h3 {
+  font-size: 1.4rem;
+}
+.update-body h4,
+.update-body h5,
+.update-body h6 {
+  font-size: 1.15rem;
+}
+.update-body > * + h1,
+.update-body > * + h2,
+.update-body > * + h3,
+.update-body > * + h4,
+.update-body > * + h5,
+.update-body > * + h6 {
+  margin-top: 2.5rem;
+}
+.update-body ul,
+.update-body ol {
+  padding-left: 1.4rem;
+}
+.update-body ul {
+  list-style: disc;
+}
+.update-body ol {
+  list-style: decimal;
+}
+.update-body li + li,
+.update-body li > ul,
+.update-body li > ol {
+  margin-top: 0.4rem;
+}
+.update-body li > p + p {
+  margin-top: 0.75rem;
+}
+.update-body li::marker {
+  color: var(--c-muted);
+}
+.update-body blockquote {
+  border-left: 1px solid var(--c-line);
+  padding-left: 1.25rem;
+  color: var(--c-bone);
+}
+.update-body blockquote > * + * {
+  margin-top: 1rem;
+}
+.update-body hr {
+  border: 0;
+  border-top: 1px solid var(--c-line);
+  margin-block: 2.5rem;
+}
+.update-body img,
+.update-body video,
+.update-body iframe {
+  max-width: 100%;
+}
+.update-body img {
+  display: block;
+  height: auto;
+  border: 1px solid var(--c-line);
+}
+.update-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875em;
+  color: var(--c-bone);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  padding: 0.1em 0.35em;
+}
+.update-body pre {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+.update-body pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.update-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.update-body th,
+.update-body td {
+  border-bottom: 1px solid var(--c-line);
+  padding: 0.6rem 1.5rem 0.6rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+.update-body th {
+  color: var(--c-bone);
+  font-weight: 500;
+}
+/* ==== end of update body ================================================== */

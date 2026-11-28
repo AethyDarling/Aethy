@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { commissions } from "@/content/commissions";
-import { site } from "@/content/site";
+import { getCommissions, getSite } from "@/lib/content";
+import { fill } from "@/lib/text";
 import SectionHeading from "@/components/SectionHeading";
 import Reveal from "@/components/Reveal";
 import TierExamples from "@/components/commissions/TierExamples";
 
-export const metadata: Metadata = {
-  title: "Commissions",
-  description:
-    "Commission tiers, prices, and terms for Aethy, freelance concept artist.",
-};
+export function generateMetadata(): Metadata {
+  const { text } = getCommissions();
+  return { title: text.seoTitle, description: text.seoDescription };
+}
 
 export default function CommissionsPage() {
-  const c = commissions;
+  const c = getCommissions();
+  const site = getSite();
+  const t = c.text;
   const open = c.commissionsOpen;
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(
-    "Commission inquiry"
+    t.emailSubject
   )}`;
   // Sections the artist hasn't written yet stay off the page entirely,
   // so it reads as finished at every stage of being filled in.
@@ -24,13 +25,13 @@ export default function CommissionsPage() {
     c.terms.length > 0 ||
     c.willDraw.length > 0 ||
     c.wontDraw.length > 0 ||
-    Boolean(c.pricingSheetImage);
+    Boolean(c.pricingSheet);
 
   return (
     <div className="container-page pt-16 sm:pt-24">
-      <SectionHeading title="Commissions">
+      <SectionHeading title={t.title}>
         <span className="text-sm text-muted mb-2 shrink-0">
-          {open ? "Currently open" : "Currently closed"}
+          {open ? t.statusOpen : t.statusClosed}
         </span>
       </SectionHeading>
 
@@ -39,37 +40,37 @@ export default function CommissionsPage() {
           {open
             ? c.howToOrder
             : hasDetails
-              ? "Commissions are currently closed. The details below are kept up to date so you can plan for the next opening; follow my socials for the announcement."
-              : "Commissions are currently closed. Follow my socials for the announcement when they reopen."}
+              ? t.closedWithDetails
+              : t.closedNoDetails}
         </p>
       </Reveal>
 
       {/* Optional pricing-sheet graphic supplied by the artist. */}
-      {c.pricingSheetImage && (
+      {c.pricingSheet && (
         <Reveal>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/art/commissions/${c.pricingSheetImage}`}
-            alt="Commission pricing sheet"
+            src={c.pricingSheet}
+            alt={t.pricingSheetAlt}
             className="w-full border border-line mb-16"
           />
         </Reveal>
       )}
 
-      {/* Tiers; hidden until prices are written in content/commissions.ts */}
+      {/* Tiers; hidden until prices are written in content/pages/commissions.yml */}
       {c.tiers.length > 0 && (
         <div className="grid md:grid-cols-3 gap-6 mb-20">
           {c.tiers.map((tier, i) => (
             <Reveal key={tier.name} delay={i * 0.08}>
               <div className="trace border border-line p-8 h-full flex flex-col">
-                                <h2 className="font-display text-2xl sm:text-3xl text-bone">
+                <h2 className="font-display text-2xl sm:text-3xl text-bone">
                   {tier.name}
                 </h2>
                 {typeof tier.priceFrom === "number" ? (
                   <p className="font-sans text-lg text-bone mt-2 mb-4">
-                    {tier.currency ?? ""}
+                    {tier.currency}
                     {tier.priceFrom}
-                    <span className="text-muted text-xs ml-2">from</span>
+                    <span className="text-muted text-xs ml-2">{t.from}</span>
                   </p>
                 ) : tier.priceNote ? (
                   <p className="font-sans text-sm text-muted mt-2 mb-4">
@@ -81,7 +82,10 @@ export default function CommissionsPage() {
                 <p className="text-muted text-sm leading-relaxed mb-6">
                   {tier.description}
                 </p>
-                <TierExamples examples={tier.examples} tierName={tier.name} />
+                <TierExamples
+                  examples={tier.examples}
+                  alt={fill(t.exampleAlt, { tier: tier.name })}
+                />
               </div>
             </Reveal>
           ))}
@@ -94,7 +98,7 @@ export default function CommissionsPage() {
           {c.willDraw.length > 0 && (
             <Reveal>
               <div className="border-t border-line pt-6">
-                <h2 className="text-sm text-bone mb-6">I will draw</h2>
+                <h2 className="text-sm text-bone mb-6">{t.willDrawTitle}</h2>
                 <ul className="space-y-3">
                   {c.willDraw.map((item) => (
                     <li key={item} className="text-sm text-muted flex gap-4">
@@ -109,7 +113,7 @@ export default function CommissionsPage() {
           {c.wontDraw.length > 0 && (
             <Reveal delay={0.08}>
               <div className="border-t border-line pt-6">
-                <h2 className="text-sm text-bone mb-6">I will not draw</h2>
+                <h2 className="text-sm text-bone mb-6">{t.wontDrawTitle}</h2>
                 <ul className="space-y-3">
                   {c.wontDraw.map((item) => (
                     <li key={item} className="text-sm text-muted flex gap-4">
@@ -127,12 +131,12 @@ export default function CommissionsPage() {
       {/* Terms; hidden until written */}
       {c.terms.length > 0 && (
         <Reveal>
-          <SectionHeading title="Terms" />
+          <SectionHeading title={t.termsTitle} />
           <ol className="max-w-2xl space-y-4 mb-20">
-            {c.terms.map((t, i) => (
-              <li key={t} className="flex gap-5 text-sm text-muted leading-relaxed">
+            {c.terms.map((term, i) => (
+              <li key={term} className="flex gap-5 text-sm text-muted leading-relaxed">
                 <span className="text-sm text-bone shrink-0">{i + 1}.</span>
-                {t}
+                {term}
               </li>
             ))}
           </ol>
@@ -143,12 +147,12 @@ export default function CommissionsPage() {
       <Reveal>
         <div className="border border-line py-16 sm:py-24 px-8 text-center">
           <h2 className="font-display text-4xl sm:text-5xl text-bone leading-[0.95] mb-6">
-            Contact
+            {t.contactTitle}
           </h2>
           <p className="text-muted text-sm mb-10 max-w-md mx-auto leading-relaxed">
             {c.tiers.length > 0
-              ? "Include references and the tier you are after."
-              : "Send references and what you have in mind for a quote."}
+              ? t.contactWithTiers
+              : t.contactNoTiers}
           </p>
           <a
             href={mailto}

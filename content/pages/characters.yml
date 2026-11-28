@@ -1,0 +1,24 @@
+# =============================================================================
+# CHARACTERS PAGE — the page wording.
+# Each character is one file in content/characters/ .
+# =============================================================================
+
+text:
+  title: Characters
+  # Character page: the link back to the list.
+  backToList: All characters
+  # {n} of {total} under the big image.
+  counter: "{n} of {total}"
+  # Shown in place of an adult-only character until the visitor confirms 18+.
+  lockedTitle: 18+ character
+  lockedBody: This character's page is adult-only. Turn on the 18+ toggle to view it.
+  lockedButton: I'm 18+, show me
+  seoTitle: Characters
+  seoDescription: Aethy's characters, reference sheets, anatomy, and lore.
+  # {name} = the character's name. {artist} = your name.
+  seoCharacter: "{name}, character reference and lore by {artist}."
+  seoCharacterAdult: "{name}, character page."
+  # Wording read aloud by screen readers. Rarely needs changing.
+  accessibility:
+    # The small picture buttons under the big image. {n} = the picture's number.
+    viewPlate: "View plate {n}"

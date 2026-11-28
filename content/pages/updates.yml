@@ -1,0 +1,45 @@
+# =============================================================================
+# UPDATES PAGE — news and life updates, newest first, then your latest posts
+# from X (Twitter).
+# Each update is one file in content/updates/ .
+# Your X posts with pictures can be brought over automatically (docs/x-setup.md).
+# The page (and its menu link) stays hidden until it has something on it.
+# =============================================================================
+
+# ---- X / Twitter (only matters once the automatic X sync is set up) ----
+# Your X profile, e.g. https://x.com/yourname . Shown as a link by the posts.
+xUrl: https://x.com/AethyGoob
+
+# How many of your newest X posts to show. 0 hides the section.
+xShown: 12
+
+# Posts X itself marks as sensitive are always hidden until the visitor
+# confirms 18+. On top of that, any post whose text contains this is treated
+# as adult too. Leave "" to switch this off.
+xAdultMarker: 18+
+
+# true = treat EVERY X post as adult.
+xAllAdult: false
+
+# X posts to leave off the site. Paste each post's link, one per line.
+#   xHide:
+#     - https://x.com/you/status/1861234567890123456
+xHide: []
+
+text:
+  title: Updates
+  # Shown under the title. "" for none.
+  intro: ""
+  empty: No updates yet.
+  # The heading above your X posts.
+  xTitle: Latest from X
+  # The link to your X profile, next to that heading.
+  xProfileLink: Follow on X
+  # The link under each post.
+  viewOnX: View on X
+  # The label on a post whose attachment is a video (it plays on X).
+  xVideo: Video
+  play: Play video
+  open: Open video
+  seoTitle: Updates
+  seoDescription: News and updates from Aethy.

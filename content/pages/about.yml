@@ -1,0 +1,31 @@
+# =============================================================================
+# ABOUT PAGE — your bio, what you do, and the contact panel.
+# Your links and credits come from content/site.yml .
+# =============================================================================
+
+# Your bio. Leave an empty line between paragraphs. The first paragraph is
+# shown larger. Keep every line indented by two spaces, like below.
+bio: |
+  I'm Aethy, a concept artist with 4+ years in the field and a love for anatomy and realism in my work.
+
+# The picture in the contact panel. A path starting with /art/ . "" for none.
+portrait: /art/characters/aethy/aethy-character-example-7.webp
+# Describes that picture for screen readers.
+portraitAlt: Aethy, colored bust self-portrait
+
+# The "What I do" list. Add more "- title / text" pairs for more entries,
+# or write  whatIDo: []  to hide the section.
+whatIDo:
+  - title: Concept work only.
+    text: Characters and creatures designed from the anatomy up, aimed at realism.
+
+text:
+  title: About
+  creditsTitle: Selected credits
+  whatIDoTitle: What I do
+  contactTitle: Contact
+  contactNote: "For commissions and collaborations:"
+  # The subject line the email button starts with.
+  emailSubject: Hello
+  seoTitle: About
+  seoDescription: About Aethy, a concept artist with 4+ years in the field and a love for anatomy and realism.

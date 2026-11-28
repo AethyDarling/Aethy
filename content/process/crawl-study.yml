@@ -1,0 +1,20 @@
+order: 1
+title: Crawl Study
+intro: ""
+nsfw: false
+stages:
+  - image: /art/characters/aethy/aethy-character-example-1.webp
+    name: Gesture
+    caption: ""
+  - image: /art/characters/aethy/aethy-character-example-2.webp
+    name: Line work
+    caption: ""
+  - image: /art/characters/aethy/aethy-character-example-3.webp
+    name: Flats
+    caption: ""
+  - image: /art/characters/aethy/aethy-character-example-4.webp
+    name: Light
+    caption: ""
+  - image: /art/characters/aethy/aethy-character-example-5.webp
+    name: Render
+    caption: ""

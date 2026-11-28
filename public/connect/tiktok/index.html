@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- This page loads nothing from anywhere and is not allowed to send anything anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Connect TikTok</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { background: #0a0a0b; }
+  body {
+    margin: 0; min-height: 100vh; padding: 40px 20px 64px;
+    background: #0a0a0b; color: #f2f2f0;
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; font-weight: 600; }
+  h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #d0a24a; margin: 0 0 10px; font-weight: 600; }
+  p { margin: 0 0 14px; }
+  .muted { color: #8e8e94; font-size: 14px; }
+  .card { background: #121214; border: 1px solid #232326; border-radius: 10px; padding: 22px; margin-top: 22px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input, textarea {
+    width: 100%; padding: 11px 12px; border-radius: 8px;
+    border: 1px solid #232326; background: #0a0a0b; color: #f2f2f0;
+    font: 15px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  textarea { resize: none; word-break: break-all; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid #7fd6ba; outline-offset: 2px; }
+  .row { display: flex; gap: 10px; align-items: stretch; }
+  .row > input, .row > textarea { flex: 1; min-width: 0; }
+  button {
+    appearance: none; cursor: pointer; border-radius: 8px; padding: 11px 18px;
+    border: 1px solid #d0a24a; background: #d0a24a; color: #0a0a0b;
+    font: 600 15px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button.quiet { background: transparent; color: #f2f2f0; border-color: #232326; white-space: nowrap; }
+  button:hover { filter: brightness(1.08); }
+  .actions { margin-top: 16px; }
+  .problem { color: #f2f2f0; border-left: 3px solid #b0512e; padding: 2px 0 2px 12px; margin: 0 0 14px; }
+  .field { margin-bottom: 16px; }
+  .hint { color: #b0512e; font-size: 14px; margin: 8px 0 0; min-height: 1em; }
+  ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) { .row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connect TikTok</h1>
+  <p class="muted">This page is only for the owner of this website. It connects the site to the owner's TikTok account so their public videos can be shown here.</p>
+
+  <noscript><div class="card"><p class="problem">This page needs JavaScript. Please switch it on and reload.</p></div></noscript>
+
+  <!-- Step 1: go to TikTok -->
+  <section class="card" id="view-start" hidden>
+    <h2>Step 1 of 2</h2>
+    <div class="field">
+      <label for="client-key">Client key of your TikTok app</label>
+      <input id="client-key" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="for example sbaw1234abcd5678">
+      <p class="muted" style="margin:8px 0 0">The Client <em>key</em>, not the Client secret. It is not stored anywhere.</p>
+    </div>
+    <div class="field">
+      <label for="redirect-start">This page's address</label>
+      <div class="row">
+        <input id="redirect-start" type="text" readonly>
+        <button type="button" class="quiet" data-copy="redirect-start">Copy</button>
+      </div>
+      <p class="muted" style="margin:8px 0 0">It must be listed, exactly like this, as a Redirect URI in your TikTok app.</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="go">Continue to TikTok</button>
+      <p class="hint" id="start-hint" role="alert"></p>
+    </div>
+    <p class="muted" style="margin:0">TikTok will ask you to log in and to allow the app to see your profile and your public videos. Leave every permission switched on. Afterwards TikTok brings you back to this page.</p>
+  </section>
+
+  <!-- Step 2: the code -->
+  <section class="card" id="view-code" hidden>
+    <h2>Step 2 of 2</h2>
+    <p>TikTok said yes. This is your one-time code:</p>
+    <div class="row">
+      <textarea id="code" rows="4" readonly aria-label="One-time code"></textarea>
+      <button type="button" data-copy="code">Copy</button>
+    </div>
+    <p class="hint" id="copy-hint" role="status" style="color:#7fd6ba"></p>
+    <p>Paste it into the <strong>Connect TikTok</strong> step of your setup guide within the next few minutes. It works only once.</p>
+    <div class="field" style="margin-bottom:0">
+      <label for="redirect-code" class="muted" style="font-weight:400">The workflow's second box must contain this address:</label>
+      <div class="row">
+        <input id="redirect-code" type="text" readonly>
+        <button type="button" class="quiet" data-copy="redirect-code">Copy</button>
+      </div>
+    </div>
+    <p class="muted" style="margin:16px 0 0">Nothing was sent anywhere by this page. Close it when you are done.</p>
+  </section>
+
+  <!-- Something went wrong -->
+  <section class="card" id="view-problem" hidden>
+    <h2>That did not work</h2>
+    <p class="problem" id="problem-text"></p>
+    <p class="muted" id="problem-detail"></p>
+    <div class="actions"><button type="button" id="restart">Start again</button></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var STATE_KEY = "tiktok-connect-state";
+  var AUTHORIZE = "https://www.tiktok.com/v2/auth/authorize/";
+  var SCOPES = "user.info.basic,video.list";
+
+  // This page's own address without anything after it: the address TikTok
+  // sends the visitor back to. It has to match the app's Redirect URI exactly.
+  var path = location.pathname.replace(/index\.html$/i, "");
+  if (path.charAt(path.length - 1) !== "/") path += "/";
+  var here = location.origin + path;
+
+  var params = new URLSearchParams(location.search);
+  var code = params.get("code");
+  var returnedState = params.get("state");
+  var error = params.get("error");
+  var errorDescription = params.get("error_description");
+
+  // Take the code out of the address bar and the browser history.
+  if (location.search || location.hash) {
+    try { history.replaceState(null, "", path); } catch (e) { /* not important */ }
+  }
+
+  function byId(id) { return document.getElementById(id); }
+  function show(id) {
+    ["view-start", "view-code", "view-problem"].forEach(function (view) { byId(view).hidden = view !== id; });
+  }
+  function readState() {
+    try { return sessionStorage.getItem(STATE_KEY); } catch (e) { return null; }
+  }
+  function clearState() {
+    try { sessionStorage.removeItem(STATE_KEY); } catch (e) { /* nothing to clear */ }
+  }
+  function problem(text, detail) {
+    byId("problem-text").textContent = text;
+    byId("problem-detail").textContent = detail || "";
+    byId("problem-detail").hidden = !detail;
+    show("view-problem");
+  }
+  function randomState() {
+    var bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+
+  byId("redirect-start").value = here;
+  byId("redirect-code").value = here;
+
+  // ---- copy buttons
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (button) {
+    button.addEventListener("click", function () {
+      var field = byId(button.getAttribute("data-copy"));
+      var done = function () {
+        var label = button.textContent;
+        button.textContent = "Copied";
+        setTimeout(function () { button.textContent = label === "Copied" ? "Copy" : label; }, 1500);
+      };
+      field.focus();
+      field.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(field.value).then(done, function () {
+          try { if (document.execCommand("copy")) done(); } catch (e) { /* the text is selected: copy by hand */ }
+        });
+      } else {
+        try { if (document.execCommand("copy")) done(); } catch (e) { /* the text is selected: copy by hand */ }
+      }
+    });
+  });
+
+  // ---- step 1
+  function start() {
+    var input = byId("client-key");
+    var hint = byId("start-hint");
+    var key = input.value.replace(/\s+/g, "");
+    if (!key) {
+      hint.textContent = "Paste the Client key of your TikTok app first.";
+      input.focus();
+      return;
+    }
+    if (!/^[A-Za-z0-9_-]{6,80}$/.test(key)) {
+      hint.textContent = "That does not look like a Client key. Copy it again from your TikTok app's page.";
+      input.focus();
+      return;
+    }
+    var state = randomState();
+    try {
+      sessionStorage.setItem(STATE_KEY, state);
+      if (sessionStorage.getItem(STATE_KEY) !== state) throw new Error("not kept");
+    } catch (e) {
+      hint.textContent = "This browser window cannot remember the request (private window?). Open this page in a normal window and try again.";
+      return;
+    }
+    hint.textContent = "";
+    location.assign(
+      AUTHORIZE +
+        "?client_key=" + encodeURIComponent(key) +
+        "&scope=" + SCOPES +
+        "&response_type=code" +
+        "&redirect_uri=" + encodeURIComponent(here) +
+        "&state=" + encodeURIComponent(state)
+    );
+  }
+  byId("go").addEventListener("click", start);
+  byId("client-key").addEventListener("keydown", function (event) { if (event.key === "Enter") start(); });
+  byId("restart").addEventListener("click", function () {
+    clearState();
+    show("view-start");
+    byId("client-key").focus();
+  });
+
+  // ---- coming back from TikTok
+  if (error) {
+    clearState();
+    problem(
+      "TikTok did not connect the account.",
+      "TikTok said: " + error + (errorDescription ? " — " + errorDescription : "")
+    );
+  } else if (code) {
+    var expected = readState();
+    clearState();
+    if (!expected || !returnedState || expected !== returnedState) {
+      problem(
+        "This answer does not belong to a request started from this browser window, so the code is not shown.",
+        "Start again and stay in the same browser window until TikTok brings you back here."
+      );
+    } else {
+      byId("code").value = code;
+      show("view-code");
+    }
+  } else {
+    show("view-start");
+  }
+})();
+</script>
+</body>
+</html>

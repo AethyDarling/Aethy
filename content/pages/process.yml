@@ -1,0 +1,30 @@
+# =============================================================================
+# PROCESS PAGE — the page wording.
+# Each step-by-step breakdown is one file in content/process/ .
+# =============================================================================
+
+# How long each stage stays up when a visitor presses Play, in milliseconds.
+autoplayMs: 1400
+
+text:
+  title: Process
+  # The link in the top corner, to the gallery.
+  galleryLink: Finished work
+  # {n} = the number of stages in the breakdown.
+  stageCount: "{n} stages"
+  play: Play
+  pause: Pause
+  replay: Replay
+  # Shown in place of an adult breakdown until the visitor confirms 18+.
+  lockedTitle: 18+ series
+  lockedBody: Turn on the 18+ toggle in the header to view this breakdown.
+  seoTitle: Process
+  seoDescription: Stage-by-stage breakdowns of how Aethy builds a piece, gesture and construction first, then line, colour, and light.
+  # Wording read aloud by screen readers and shown when an image can't load.
+  # Rarely needs changing. {title} = the breakdown's title, {name} = the
+  # stage's name, {n} = the stage's number, {total} = how many stages there are.
+  accessibility:
+    playLabel: Play the build-up
+    pauseLabel: Pause the build-up
+    stageLabel: "{title}, stage {n} of {total}, {name}"
+    stageAlt: "{title}, {name} stage"

@@ -1,6 +1,8 @@
-import { site } from "@/content/site";
+import { getLabels, getSite } from "@/lib/content";
 
 export default function Footer() {
+  const site = getSite();
+  const labels = getLabels();
   const year = new Date().getFullYear();
   return (
     <footer className="border-t border-line mt-24 sm:mt-32">
@@ -8,7 +10,7 @@ export default function Footer() {
         <div className="grid md:grid-cols-[1fr_auto] gap-10 md:items-start">
           <div>
             <p className="font-display text-2xl tracking-[0.2em] text-bone">
-              AETHY
+              {site.logoText}
             </p>
             <p className="text-sm text-muted mt-3">{site.roles.join(" · ")}</p>
             <a
@@ -19,7 +21,7 @@ export default function Footer() {
             </a>
           </div>
           <nav
-            aria-label="Social links"
+            aria-label={labels.accessibility.socialLinks}
             className="flex md:flex-col flex-wrap gap-x-6 gap-y-3 md:text-right"
           >
             {site.socials.map((s) => (
@@ -37,7 +39,7 @@ export default function Footer() {
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-4 border-t border-line mt-12 pt-6">
           <p className="text-xs text-muted">© {year} {site.artistName}</p>
-          <p className="text-xs text-muted">All artwork is mine. Please do not repost.</p>
+          <p className="text-xs text-muted">{labels.footer.rights}</p>
         </div>
       </div>
     </footer>

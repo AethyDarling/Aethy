@@ -12,15 +12,24 @@ This is a template showing how each character's folder should look. Copy this st
 | `outfit-<name>.jpg` | One file per outfit or costume variant (optional). |
 | anything else | Supporting art, older pieces, turnarounds — name them clearly. |
 
-These names are suggestions, not requirements — but whatever names you use are what you'll type into that character's entry in `content/characters.ts`.
+These names are suggestions, not requirements. Whatever names you use, the character's file in `content/characters/` lists each picture by its full path, starting with `/art/`. For a character folder called `sister-maru`:
+
+```yaml
+thumbnail: /art/characters/sister-maru/portrait.jpg
+images:
+  - image: /art/characters/sister-maru/ref-sheet.png
+    nsfw: false
+```
+
+`content/characters/_example.yml` is a template for that file, with every line explained.
 
 ## Format & size guidance
 
-- **JPG** for painted/shaded work, **PNG** for line art or anything needing transparency.
+- **JPG** for painted/shaded work, **PNG** for line art or anything needing transparency. **WebP** is fine too.
 - Reference sheets are usually wide: up to **2400 px** on the long side is fine.
 - Portraits/thumbnails: **800–1200 px** is plenty.
 - Keep each file under ~800 KB.
 
 ## Adult content
 
-Adult reference material can live here, but the character's entry (or the specific image's entry) in `content/characters.ts` must be marked `nsfw: true`.
+Adult reference material can live here, but it must be marked `nsfw: true` in the character's file in `content/characters/` — either on the single picture's entry, or on the whole character.
