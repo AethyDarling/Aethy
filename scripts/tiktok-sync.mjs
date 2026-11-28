@@ -155,13 +155,14 @@ function hostMatches(hostname, list) {
 
 // -------------------------------------------------------------- text tools
 
-// Control characters and zero-width padding. Zero-width joiners are kept:
-// emoji such as family or flag sequences need them.
-const INVISIBLE = /[\u0000-\u001f\u007f​⁠﻿]/g;
+// Control characters become spaces; zero-width padding is dropped. Zero-width
+// joiners are kept: emoji such as family sequences need them.
+const CONTROL = /[\u0000-\u001f\u007f]/g;
+const ZERO_WIDTH = /[​⁠﻿]/g;
 
 /** Plain text on one line. */
 function cleanLine(value) {
-  return String(value ?? "").replace(INVISIBLE, " ").replace(/\s+/g, " ").trim();
+  return String(value ?? "").replace(ZERO_WIDTH, "").replace(CONTROL, " ").replace(/\s+/g, " ").trim();
 }
 
 function graphemes(text) {
