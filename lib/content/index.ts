@@ -413,11 +413,23 @@ export function getPatreonPosts(): PatreonPost[] {
     const clean = (url: string) => url.trim().replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
     const hidden = new Set(settings.hide.map(clean));
     const marker = settings.adultMarker.toLowerCase();
+    // Pictures the owner attached by hand (pages/patreon.yml → pictures).
+    const extra = new Map<string, string[]>();
+    for (const entry of settings.pictures) {
+      const key = clean(entry.post);
+      extra.set(key, [...(extra.get(key) ?? []), ...entry.images.filter((img) => hasImage(file, img))]);
+    }
     return getPatreonData()
       .posts.filter((post) => !hidden.has(clean(post.url)) && !hidden.has(post.id))
       .map((post) => ({
         ...post,
-        images: post.locked ? [] : post.images.filter((img) => hasImage("patreon/posts.json", img)),
+        // A locked post never shows pictures, even hand-attached ones.
+        images: post.locked
+          ? []
+          : [
+              ...(extra.get(clean(post.url)) ?? extra.get(post.id) ?? []),
+              ...post.images.filter((img) => hasImage("patreon/posts.json", img)),
+            ],
         excerpt: post.locked ? "" : post.excerpt,
         video: post.locked ? "" : post.video,
         nsfw:

@@ -1,0 +1,56 @@
+# =============================================================================
+# EXAMPLE CHARACTER — a template to copy.
+# The site ignores this file because its name starts with an underscore ( _ ).
+#
+# To add a character:
+#   1. Make a folder for their pictures:  public/art/characters/sister-maru/
+#      and put the pictures in it (the _README.md files there have the sizes).
+#   2. Copy this file and rename the copy, for example  sister-maru.yml
+#      Use lowercase letters, numbers and hyphens only. No spaces, and no
+#      underscore at the start.
+#      The name becomes the web address:  /characters/sister-maru/
+#   3. Fill in the lines below and save.
+# =============================================================================
+
+# Where this character sits in the list. 1 comes first, 2 second, and so on.
+order: 2
+
+# The character's name, as shown on the site.
+name: Sister Maru
+
+# Optional. A short line shown under the name. Write "" for none.
+species: Moth familiar
+
+# Their story or notes. The "|" starts a block of text: write as many lines
+# as you like underneath, each indented by two spaces. Leave an empty line
+# between paragraphs. The first paragraph is also shown on the homepage.
+description: |
+  First paragraph: who they are, in a sentence or two.
+
+  Second paragraph: anything else worth knowing.
+
+# The small picture on the Characters list. A path starting with /art/ .
+# Write "" to use the first picture from the list below.
+thumbnail: /art/characters/sister-maru/portrait.webp
+
+# true  = the WHOLE character page is adult-only, hidden until the visitor
+#         confirms they are 18+.
+# false = the page is open to everyone (single pictures can still be marked
+#         adult below).
+nsfw: false
+
+# The character's pictures, in the order they are shown.
+# Each picture is a block that starts with "- image:". Keep the indentation
+# exactly like this. Copy a whole block to add another picture.
+images:
+    # The picture. A path starting with /art/ .
+  - image: /art/characters/sister-maru/ref-sheet.webp
+    # Optional. A few words saying what it shows. Not shown on the page;
+    # read aloud by screen readers. Write "" for none.
+    label: reference sheet
+    # true = this one picture is adult, hidden until the visitor confirms 18+.
+    nsfw: false
+
+  - image: /art/characters/sister-maru/expressions.webp
+    label: expressions
+    nsfw: false

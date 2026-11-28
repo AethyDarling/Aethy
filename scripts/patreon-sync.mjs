@@ -932,6 +932,14 @@ function readConfig() {
     pageSize: Number.isInteger(pageSize) && pageSize > 0 ? String(pageSize) : "50",
     pageLookups: /^\d+$/.test(env("PATREON_PAGE_LOOKUPS")) ? Number(env("PATREON_PAGE_LOOKUPS")) : PAGE_LOOKUPS_PER_RUN,
   };
+  if (config.tokenOut) {
+    // Renewed tokens must never land inside the site's own folder.
+    const relative = path.relative(root, path.resolve(config.tokenOut));
+    if (!relative.startsWith("..") && !path.isAbsolute(relative)) {
+      warn("PATREON_TOKEN_OUT points inside the repository; automatic token renewal is switched off.");
+      config.tokenOut = "";
+    }
+  }
   remember(config.accessToken);
   remember(config.refreshToken);
   remember(config.clientSecret);

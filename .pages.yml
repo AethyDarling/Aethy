@@ -1119,10 +1119,12 @@ content:
                 component: seoDescription
 
   # ===========================================================================
-  # SETTINGS
+  # SITE SETTINGS
   # ===========================================================================
+  # Called "Site settings" because Pages CMS has its own "Settings" page
+  # (the editor for this file).
   - name: site-settings
-    label: Settings
+    label: Site settings
     type: group
     items:
       # ---- Site details: content/site.yml -------------------------------------
@@ -1320,7 +1322,7 @@ content:
           - name: nav
             label: Menu
             type: object
-            description: The menu, in display order. Change a name, drag to reorder, or remove a row to take that page out of the menu. Videos, Updates and Patreon only appear once they have something in them.
+            description: The menu, in display order. Change a name, reorder the rows, or remove a row to take that page out of the menu. Videos, Updates and Patreon only appear once they have something in them.
             list:
               collapsible:
                 collapsed: true

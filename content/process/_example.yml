@@ -1,0 +1,48 @@
+# =============================================================================
+# EXAMPLE PROCESS BREAKDOWN — a template to copy.
+# The site ignores this file because its name starts with an underscore ( _ ).
+#
+# A breakdown shows one piece being built up stage by stage on the Process
+# page. The first all-ages breakdown is also shown on the homepage.
+#
+# To add a breakdown:
+#   1. Export one picture per stage, all at the same size so they line up,
+#      and put them in a folder under  public/art/  (for example
+#      public/art/process/night-market/ ).
+#   2. Copy this file and rename the copy, for example  night-market.yml
+#      Use lowercase letters, numbers and hyphens only. No spaces, and no
+#      underscore at the start.
+#   3. Fill in the lines below and save.
+# =============================================================================
+
+# Where this breakdown sits on the page. 1 comes first, 2 second, and so on.
+order: 2
+
+# The name of the piece.
+title: Night Market
+
+# Optional. A short paragraph shown with the breakdown. Write "" for none.
+intro: ""
+
+# true  = adult work, hidden until the visitor confirms they are 18+.
+# false = everyone can see it.
+nsfw: false
+
+# The stages, from first to last. Each stage is a block that starts with
+# "- image:". Keep the indentation exactly like this. Copy a whole block to
+# add another stage. A breakdown with no stages is not shown.
+stages:
+    # The piece at this stage. A path starting with /art/ .
+  - image: /art/process/night-market/1-gesture.webp
+    # The stage's name: one or two words.
+    name: Gesture
+    # Optional. Your commentary on this stage. Write "" for none.
+    caption: Finding the pose before anything else.
+
+  - image: /art/process/night-market/2-line.webp
+    name: Line work
+    caption: ""
+
+  - image: /art/process/night-market/3-render.webp
+    name: Render
+    caption: ""

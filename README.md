@@ -1,145 +1,135 @@
 # aethy.studio
 
-Portfolio site for **Aethy** — freelance concept artist, anatomy first.
+Portfolio site for **Aethy**, freelance concept artist, anatomy first.
 
-Built with Next.js (static export), Tailwind CSS, and Framer Motion.
-Deployed on **Cloudflare Pages** straight from this GitHub repo: push to
-`main`, and the site rebuilds and goes live automatically. No servers.
-
----
-
-## How to update the site (the short version)
-
-1. Drop image files into the right folder under `public/art/`
-2. Describe them in the matching file in `content/`
-3. Commit and push to `main` (or edit the files right on GitHub — the
-   pencil icon — and press "Commit changes")
-4. Cloudflare rebuilds the site automatically. Done in a couple minutes.
-
-Every folder in `public/art/` has a `_README.md` inside explaining exactly
-what goes there, with formats and sizes. `PREP-CHECKLIST.md` has the full
-pre-flight list.
+It is a static site: Next.js builds plain HTML files, and Cloudflare serves
+them. There is no server and no database. Everything the site shows comes
+from text files in `content/` and pictures in `public/art/`.
 
 ---
 
-## The content files — your control panel
+## Editing the site
 
-Everything you'd want to change lives in the `content/` folder. Each file
-is heavily commented with a copy-paste example — you never need to touch
-anything in `app/` or `components/`.
+**The editing guide is [`content/README.md`](content/README.md).** Start
+there. It has an "I want to..." table for every common change.
 
-| File | What it controls |
+The short version:
+
+- Every piece of text, every setting and every list on the site lives in a
+  file in `content/`. Pictures live in `public/art/`.
+- You can edit those files in the browser with forms, using Pages CMS
+  (<https://app.pagescms.org>), or by hand on GitHub. Both change the same
+  files.
+- After you save, the site rebuilds itself. The change is live in a couple
+  of minutes.
+- Adult work is hidden behind an 18+ confirmation only if its entry says
+  `nsfw: true`. That is the one thing to remember.
+- A mistake in a file never breaks the live site. The rebuild stops with a
+  message naming the file, and the site stays as it was until the file is
+  fixed.
+
+---
+
+## Folder map
+
+| Path | What it is |
 |---|---|
-| `content/gallery.ts` | Every piece in the gallery: filename, title, description, date, tags, `nsfw` flag |
-| `content/process.ts` | Step-by-step breakdowns for the Process page: the stages of a piece, in order, with your commentary on each |
-| `content/characters.ts` | Your characters: name, species, lore, their images (each with its own `nsfw` flag) |
-| `content/commissions.ts` | **`commissionsOpen: true/false`** ← the open/closed switch, plus tiers, prices, will/won't draw, terms |
-| `content/site.ts` | Your bio, email, social links, the homepage featured strip, the share-preview image |
-| `content/theme.ts` | The color palette and every hero-animation knob (timing, parallax strength, tick count) |
-
-### Flipping commissions open or closed
-
-Open `content/commissions.ts`, find this near the top, change the word,
-push:
-
-```ts
-commissionsOpen: false,   // ← change to true when you open
-```
-
-The header badge, homepage card, and commissions page all update together.
-
-### Adding a gallery piece
-
-1. Export a web copy of the piece (JPG for painted work at ~85% quality,
-   PNG for line art, 1600–2400 px on the long side, under ~800 KB) into
-   `public/art/gallery/`.
-2. Open `content/gallery.ts` and copy the commented example block, paste
-   it inside the list, and fill in the filename, title, description, date,
-   and tags.
-3. **If the piece is adult, set `nsfw: true`.** That's what hides it
-   behind the 18+ gate — nothing else does.
-
-Tags become filter buttons automatically. `"anatomy"` is always sorted
-first — it's the signature category.
-
-### Adding a character
-
-1. Make a folder: `public/art/characters/your-character-name/` (lowercase,
-   hyphens for spaces), and drop their art in it.
-2. Copy the existing `aethy` block in `content/characters.ts` and edit
-   folder, name, species, lore, thumbnail, and the images list.
-3. The character automatically gets a page at
-   `aethy.studio/characters/your-character-name/`.
-
-### The hero (homepage centerpiece)
-
-The homepage animates **your** artwork drawing itself in. It's waiting for
-files in `public/art/hero/` (full instructions in the `_README.md` there):
-
-- **Best:** `hero.svg` — your figure study as real vector strokes. Every
-  path draws itself on in sequence, atelier-style.
-- **Also great:** the four construction stages as transparent PNGs —
-  `stage-1-gesture.png`, `stage-2-skeleton.png`, `stage-3-masses.png`,
-  `stage-4-contour.png` — revealed stage by stage.
-
-Until you add either, the homepage shows a labeled slot. Timing, stroke
-color, parallax strength, and the ambient tick field are all tunable in
-`content/theme.ts` → `hero`.
-
-### Changing the colors
-
-All colors live in `content/theme.ts`. Eyedropper a hex code from one of
-your pieces, paste it in, push. The whole site (buttons, borders, badges,
-hero strokes) follows.
+| `content/` | **Everything you edit.** Guide: `content/README.md` |
+| `content/site.yml`, `theme.yml`, `labels.yml` | Site details, colours, menu and shared wording |
+| `content/pages/` | One file per page: its settings and all its wording |
+| `content/gallery/`, `series/`, `characters/`, `process/`, `videos/` | One small `.yml` file per item. `_example.yml` in each is a template |
+| `content/updates/` | One `.md` file per update |
+| `content/patreon/posts.json` | Written by the Patreon sync. Not edited by hand |
+| `public/art/` | The pictures. Each folder has a `_README.md` with sizes and formats |
+| `.pages.yml` | The form layout for Pages CMS. It adds nothing to the site |
+| `docs/patreon-setup.md` | How to connect your Patreon page (one-time setup) |
+| `app/`, `components/`, `lib/` | The site's code |
+| `scripts/patreon-sync.mjs`, `.github/workflows/patreon-sync.yml` | The automatic Patreon sync |
+| `wrangler.jsonc`, `next.config.mjs` | Build and hosting settings |
 
 ---
 
-## The 18+ system, in one paragraph
+## Deployment
 
-The site is safe-for-work by default. Anything you flag `nsfw: true` — a
-gallery piece, a character image, a whole character, a commission example —
-does not render at all (not even a hidden thumbnail) until a visitor turns
-on the 18+ toggle in the header and confirms the age dialog. The choice
-lasts for their browser session. NSFW work is also excluded from the
-homepage featured strip, link-preview images, and the sitemap. **The only
-thing you have to do is remember the flag.**
-
----
-
-## Cloudflare Pages settings
-
-In the Cloudflare dashboard → your Pages project → Settings → Build:
+The site is hosted on Cloudflare and deploys from this repository. Every
+push to `main` rebuilds and publishes it. A save in Pages CMS or in
+GitHub's editor is a push to `main`.
 
 | Setting | Value |
 |---|---|
-| Framework preset | Next.js (Static HTML Export) |
-| Build command | `npm run build` |
-| Build output directory | `out` |
 | Production branch | `main` |
+| Build command | `npm run build` |
+| Output folder | `out` |
 
-No environment variables are required. If the build image asks for a Node
-version, set environment variable `NODE_VERSION` to `20` or higher.
+What is in the repository:
+
+- `npm run build` runs `next build`. Because `next.config.mjs` sets
+  `output: 'export'`, that writes the finished site into `out/`.
+- `wrangler.jsonc` describes the Cloudflare side: a Worker named `aethy`
+  that only serves static files from `./out`. `npx wrangler deploy` runs
+  the build first (`npx next build`), then uploads the folder. An address
+  that does not exist gets the site's own 404 page. No server code runs.
+- The build needs no environment variables or secrets. (The Patreon sync
+  uses secrets, but it runs on GitHub, not in the build. See
+  `docs/patreon-setup.md`.)
 
 ---
 
-## For developers (or future you)
+## For developers
 
 ```bash
-npm install     # once
-npm run dev     # local dev server at localhost:3000
-npm run build   # static export into out/
+npm install        # once
+npm run dev        # local dev server at localhost:3000
+npm run build      # static export into out/
+npm run start      # serve the built out/ folder locally
 npm run typecheck
 ```
 
-- `app/` — pages (App Router). `components/` — UI. Both read exclusively
-  from `content/`.
-- Static export (`output: 'export'` in `next.config.mjs`): no server code,
-  no API routes. Keep it that way — client-side solutions only.
-- Design rules baked into the codebase: **no gradients, no glows, no
-  generated imagery.** Flat color, hairlines, typography, and the artist's
-  own files. If a visual is missing, render a labeled `.art-slot` instead.
-- The hero detects what's in `public/art/hero/` at build time
-  (`components/hero/Hero.tsx`) and picks SVG draw-on, staged PNG reveal,
-  or the labeled slot.
-- Reduced motion is honored everywhere (`useReducedMotion` + a global CSS
-  clamp); the hero renders its finished composition statically.
+**Where content comes from**
+
+- All content is read from `/content` by `lib/content/index.ts`, at build
+  time only (it uses `node:fs`). Pages and server components import from
+  `@/lib/content`: `getSite()`, `getGallery()`, `getCommissions()` and so
+  on.
+- `lib/content/schema.ts` holds the zod schema of every content file.
+  A file that does not fit stops the build with a plain-language message
+  naming the file and the field. A missing picture is skipped with a
+  warning instead.
+- `lib/content/defaults.ts` holds the built-in wording. The `text:` block
+  of `content/pages/<page>.yml` and `content/labels.yml` are laid over it,
+  so a missing line falls back to the default and can never blank the page.
+- Client components (`"use client"`) must never import `@/lib/content`,
+  except with `import type`. They get data through props from the page, or
+  site-wide values from `useSite()` in `components/SiteContext.tsx`
+  (`site`, `theme`, `labels`, `nav`, `commissionsOpen`).
+- `fill()` in `lib/text.ts` fills `{placeholders}` in wording.
+- File names starting with `_` or `.` in a content folder are ignored by
+  the loader. That is how the `_example` templates stay off the site.
+
+**Adding an editable line**
+
+1. Add it to the schema (`lib/content/schema.ts`), or for wording to
+   `lib/content/defaults.ts`.
+2. Add it to the matching `.yml` file, with a one-line `#` note above it in
+   plain language.
+3. Add a field for it in `.pages.yml`, so it shows up in Pages CMS. The
+   notes at the top of that file list the things that are easy to get wrong.
+
+Visitor-facing wording belongs in the content files, never hard-coded in
+a component.
+
+**Rules to keep**
+
+- Static export only (`output: 'export'` in `next.config.mjs`). No server
+  code, no API routes. Anything dynamic happens in the browser.
+- Design rules: **no gradients, no glows, no generated imagery.** Flat
+  colour, hairlines, typography, and the artist's own files. If a visual is
+  missing, render a labelled `.art-slot` instead.
+- Adult work (`nsfw: true`) is not rendered at all until the visitor
+  confirms 18+. It is also left out of the homepage strip and the sitemap.
+- The hero looks at what is in `public/art/hero/` at build time
+  (`components/hero/Hero.tsx`) and picks the SVG draw-on, the staged PNG
+  reveal, a single finished image, or the labelled slot.
+- Reduced motion is honoured everywhere (`useReducedMotion` plus a global
+  CSS clamp). The hero then shows its finished composition without
+  animating.

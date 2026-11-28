@@ -47,3 +47,14 @@ If you can't produce a clean SVG, export the drawing as **4 transparent PNGs**, 
 - Keep each file under ~1 MB if you can (line art on transparency compresses well).
 
 If you provide both `hero.svg` and the stage PNGs, the site will use the SVG and keep the PNGs as a fallback.
+
+## Changing how it looks and moves
+
+The hero is the one part of the site that is not a line in a content file: the site simply uses whichever of the files above it finds in this folder. To change the drawing, replace the file here (keep the exact filename).
+
+- **Timing, line colour, drift:** `content/theme.yml`, the `hero:` block. In Pages CMS (the browser editor) that is Site settings > Colours and hero animation.
+- **Its description for screen readers, and the button under your name:** `content/pages/home.yml`, under `text:` > `hero:`.
+
+The hero is the first thing every visitor sees, before any 18+ confirmation, so it must be safe for work.
+
+The full editing guide is `content/README.md`.

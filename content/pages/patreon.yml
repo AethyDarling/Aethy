@@ -21,6 +21,16 @@ allPostsAdult: false
 #     - https://www.patreon.com/posts/some-post-12345
 hide: []
 
+# Pictures to show on a public post. Patreon only hands over pictures that
+# sit inside the text of a post, so a post's cover or gallery pictures don't
+# come across by themselves. Upload the picture to public/art/patreon/ and
+# list it here with the post's link. Patron-only posts never show pictures.
+#   pictures:
+#     - post: https://www.patreon.com/posts/some-post-12345
+#       images:
+#         - /art/patreon/some-post.webp
+pictures: []
+
 text:
   title: Patreon
   # Shown under the title. "" for none.

@@ -282,6 +282,7 @@ export const patreonPageSchema = z.object({
   adultMarker: text,
   allPostsAdult: flag,
   hide: list(requiredText),
+  pictures: list(z.object({ post: requiredText, images: list(requiredImage) })),
 });
 
 export const patreonPostsSchema = z.object({

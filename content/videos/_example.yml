@@ -1,0 +1,39 @@
+# =============================================================================
+# EXAMPLE VIDEO — a template to copy.
+# The site ignores this file because its name starts with an underscore ( _ ).
+#
+# Each video or stream recording on the Videos page is one small file like
+# this one. You paste a link; the site turns it into a player.
+# The Videos page (and its menu link) appears once there is at least one.
+#
+# To add a video:
+#   1. Copy this file and rename the copy, for example
+#      2026-08-15-painting-stream.yml
+#      Use lowercase letters, numbers and hyphens only. No spaces, and no
+#      underscore at the start. Starting with the date keeps them in order
+#      in the folder, but any name works as long as it is not used twice.
+#   2. Fill in the lines below and save.
+# =============================================================================
+
+# The title shown above the player.
+# Put it in "quotes" if it contains a colon ( : ) or a hash ( # ).
+title: "Painting stream: night market, part 1"
+
+# The link to the video, copied from YouTube, Twitch or Vimeo.
+# It must be the full link starting with https://
+url: https://www.youtube.com/watch?v=VIDEO_ID
+
+# stream = a recording of a live stream.
+# video  = everything else.
+# The Videos page has one section for each.
+kind: stream
+
+# The day it was posted, as year-month-day. The newest is shown first.
+date: 2026-08-15
+
+# Optional. A sentence or two shown with the video. Write "" for none.
+description: ""
+
+# true  = adult content, hidden until the visitor confirms they are 18+.
+# false = everyone can see it.
+nsfw: false
