@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { theme } from "@/content/theme";
+import { useSite } from "@/components/SiteContext";
 
 // Fallback entrance when the artist supplies construction-stage PNGs
 // instead of an SVG: gesture skeleton masses contour, each stage
@@ -13,12 +13,15 @@ export default function StagedReveal({
   stages,
   onDone,
   reduced,
+  label,
 }: {
   stages: string[];
   onDone: () => void;
   reduced: boolean;
+  /** What screen readers say for the drawing (from content/pages/home.yml). */
+  label: string;
 }) {
-  const cfg = theme.hero;
+  const cfg = useSite().theme.hero;
   const per = cfg.drawDurationMs / stages.length;
   const [shown, setShown] = useState(reduced ? stages.length : 0);
 
@@ -40,7 +43,7 @@ export default function StagedReveal({
     <div
       className="relative w-full h-full"
       role="img"
-      aria-label="Figure study by Aethy, built up construction stage by construction stage"
+      aria-label={label}
     >
       {stages.map((src, i) => {
         const isLast = i === stages.length - 1;

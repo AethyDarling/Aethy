@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { MotionValue } from "framer-motion";
-import { theme } from "@/content/theme";
+import { useSite } from "@/components/SiteContext";
 
 // Ambient "construction tick" field: short, fine line segments; the marks
 // an artist leaves when measuring proportions; drifting slowly behind the
@@ -29,6 +29,11 @@ export default function HeroTicks({
   pointerY: MotionValue<number>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Read as plain values so the effect below only restarts when one of
+  // them actually changes (they are fixed for the life of the page).
+  const { theme } = useSite();
+  const { particleCount, particleSpeed } = theme.hero;
+  const lineColor = theme.colors.line;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -36,7 +41,6 @@ export default function HeroTicks({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const cfg = theme.hero;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let w = 0;
     let h = 0;
@@ -49,7 +53,7 @@ export default function HeroTicks({
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ticks = Array.from({ length: cfg.particleCount }, () => {
+      ticks = Array.from({ length: particleCount }, () => {
         const angle = Math.random() * Math.PI;
         return {
           x: Math.random() * w,
@@ -57,7 +61,7 @@ export default function HeroTicks({
           angle,
           baseAngle: angle,
           len: 8 + Math.random() * 18,
-          drift: (0.05 + Math.random() * 0.12) * cfg.particleSpeed,
+          drift: (0.05 + Math.random() * 0.12) * particleSpeed,
           phase: Math.random() * Math.PI * 2,
         };
       });
@@ -87,7 +91,7 @@ export default function HeroTicks({
       if (!running || !visible) return;
       t += 0.016;
       ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = theme.colors.line;
+      ctx.strokeStyle = lineColor;
       ctx.lineWidth = 1;
 
       const mx = ((pointerX.get() + 1) / 2) * w;
@@ -131,7 +135,7 @@ export default function HeroTicks({
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [pointerX, pointerY]);
+  }, [pointerX, pointerY, particleCount, particleSpeed, lineColor]);
 
   return (
     <canvas
