@@ -40,6 +40,7 @@ couple of minutes.
 | Change your bio | `content/pages/about.yml` | Pages > About |
 | Change the picture shown in link previews | `content/site.yml`, the line `shareImage:` | Site settings > Site details |
 | **Hide a Patreon post** | `content/pages/patreon.yml`, the list `hide:` (paste the post's link) | Pages > Patreon |
+| Add a picture to a Patreon post | Put the picture in `public/art/patreon/`. Then `content/pages/patreon.yml`, the list `pictures:` | Pages > Patreon |
 | Change your YouTube or Twitch link | `content/pages/videos.yml` | Pages > Videos |
 
 Files whose name starts with `_` (like `_example.yml`) are templates. The
@@ -186,6 +187,7 @@ the details.
 | `public/art/featured/` | The 3 to 6 pieces on the homepage | 1600-2000 px | 600 KB |
 | `public/art/characters/<name>/` | One folder per character | Reference sheets up to 2400 px. Portraits 800-1200 px | 800 KB |
 | `public/art/commissions/` | Pricing sheet and example pieces | Examples 1200-1600 px. Pricing sheet up to 2000 px wide | 800 KB |
+| `public/art/patreon/` | Pictures you add to a Patreon post by hand | About 1600 px | 800 KB |
 | `public/art/hero/` | The big homepage drawing | See the `_README.md` in that folder | |
 
 Pictures for updates and process breakdowns can go in any folder under
@@ -280,8 +282,8 @@ nothing to your site.
   breakdown is named after its title. Updates and videos are named after
   their date and title. A gallery piece is named after the date and time you
   made it.
-- **A new series asks for its name.** The "Filename" box at the top starts
-  as `series-` plus today's date. Change it to a short name such as
+- **A new series asks for its name.** The "Filename" box starts as
+  `series-` plus today's date. Change it to a short name such as
   `crowned-figure.yml`. That name is the web address, and it is what you
   type into the "Series" box of each piece that belongs to it.
 - **Gallery dates.** The date box asks for a full day. Pick any day in the

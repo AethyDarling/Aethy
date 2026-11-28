@@ -158,7 +158,7 @@ content:
         # The file name of a series is its web address ( /series/<name>/ ) and
         # is what a gallery piece types into its "Series" box. Series usually
         # have no title, so the name can't be made from one. The "Filename" box
-        # is therefore shown at the top of the form: it starts as
+        # is therefore shown in the form: it starts as
         # series-<today's date>.yml and should be changed to a short name such
         # as crowned-figure.yml when the series is created.
         filename:
@@ -177,7 +177,7 @@ content:
           - name: order
             label: Position
             type: number
-            description: "1 comes first, 2 second, and so on. The Filename box at the top is this series' web address and the name gallery pieces use: when you create a series, change it to a short name in lowercase with hyphens, ending in .yml (for example crowned-figure.yml). Don't rename it later, or the pieces in it lose their series."
+            description: "1 comes first, 2 second, and so on. The Filename box is this series' web address and the name gallery pieces use: when you create a series, change it to a short name in lowercase with hyphens, ending in .yml (for example crowned-figure.yml). Don't rename it later, or the pieces in it lose their series."
             options:
               min: 0
           - name: title
@@ -365,6 +365,8 @@ content:
             label: Picture (optional)
             type: image
             description: One picture shown with the update.
+            options:
+              path: public/art/updates
           - name: imageAlt
             label: What the picture shows (optional)
             type: string
@@ -881,6 +883,27 @@ content:
             type: string
             list: true
             description: "Paste the link of each post you don't want shown, one per row, for example https://www.patreon.com/posts/some-post-12345"
+          - name: pictures
+            label: Pictures to add to a post
+            type: object
+            description: Patreon only hands over pictures that sit inside the text of a post, so a post's cover or gallery pictures don't come across by themselves. Add the post here with the pictures to show. Patron-only posts never show pictures.
+            list:
+              collapsible:
+                collapsed: false
+                summary: "{post}"
+            fields:
+              - name: post
+                label: Link of the post
+                type: string
+                required: true
+                description: "Paste the post's link, for example https://www.patreon.com/posts/some-post-12345"
+              - name: images
+                label: Pictures
+                type: image
+                list: true
+                description: Upload the pictures to show on that post, in order.
+                options:
+                  path: public/art/patreon
           - name: text
             label: Wording on this page
             type: object
