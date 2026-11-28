@@ -34,6 +34,8 @@
 //                          the new pair would only burn it.
 //   PATREON_CAMPAIGN_ID    optional, only if the account has several pages
 //   PATREON_FORCE_REFRESH  "1"/"true" re-downloads every public image
+//   PATREON_PAGE_LOOKUPS   how many public post pages may be read per run to
+//                          find a share image (default 30, 0 = never)
 //   PATREON_ALLOW_EMPTY    "1" lets a zero-post answer wipe an existing list
 //   PATREON_API_BASE       default https://www.patreon.com (tests point this
 //                          at a local mock)
@@ -74,7 +76,7 @@ const MAX_IMAGES_PER_POST = 40;
 const MAX_DOWNLOAD_BYTES = 40 * 1024 * 1024;
 // Cloudflare refuses single files over 25 MiB; stay well under it.
 const MAX_SAVED_BYTES = 20 * 1024 * 1024;
-const MAX_PAGE_LOOKUPS_PER_RUN = 15;
+const PAGE_LOOKUPS_PER_RUN = 30;
 const PAGE_LOOKUP_RETRY_DAYS = 7;
 const PARTIAL_SUFFIX = "-partial";
 const REV_VERSION = 1;
@@ -183,20 +185,26 @@ function stripHidden(html) {
     .replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1\s*>/gi, " ");
 }
 
+const INVISIBLE = /[\u0000-\u001f\u007f\u200b-\u200d\u2060\ufeff]/g;
+
+/** Plain text on one line (titles are plain text, not HTML). */
+function cleanLine(value) {
+  return String(value ?? "").replace(INVISIBLE, " ").replace(/\s+/g, " ").trim();
+}
+
 /** HTML -> one line of plain text (tags gone, entities decoded, spaces collapsed). */
 export function htmlToText(html) {
-  return decodeEntities(
-    stripHidden(html)
-      .replace(/<(iframe|svg|video|audio|object)\b[\s\S]*?<\/\1\s*>/gi, " ")
-      .replace(
-        /<\/?(?:p|div|br|li|ul|ol|h[1-6]|blockquote|pre|tr|td|th|table|figure|figcaption|hr|section|article|header|footer|img)\b[^>]*>/gi,
-        " ",
-      )
-      .replace(/<[^>]*>/g, ""),
-  )
-    .replace(/[\u0000-\u001f\u007f​-‍⁠﻿]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return cleanLine(
+    decodeEntities(
+      stripHidden(html)
+        .replace(/<(iframe|svg|video|audio|object)\b[\s\S]*?<\/\1\s*>/gi, " ")
+        .replace(
+          /<\/?(?:p|div|br|li|ul|ol|h[1-6]|blockquote|pre|tr|td|th|table|figure|figcaption|hr|section|article|header|footer|img)\b[^>]*>/gi,
+          " ",
+        )
+        .replace(/<[^>]*>/g, ""),
+    ),
+  );
 }
 
 export function makeExcerpt(text, max = EXCERPT_MAX) {
@@ -632,7 +640,7 @@ export function buildDraft(item, now = Date.now()) {
 
   const base = {
     id,
-    title: htmlToText(attributes.title ?? "") || "Untitled",
+    title: cleanLine(attributes.title) || "Untitled",
     url: (toHttpUrl(attributes.url, PATREON_SITE) ?? new URL(`/posts/${id}`, PATREON_SITE)).href,
     publishedAt: published.toISOString(),
   };
@@ -683,7 +691,7 @@ function finishEntry(draft, images, rev) {
 
 // ------------------------------------------------------------------ images
 
-async function download(url, { timeout, userAgent, accept, maxBytes }) {
+async function download(url, { timeout, userAgent, accept, maxBytes, keepStart = false }) {
   const response = await fetch(url, {
     headers: { "User-Agent": userAgent, Accept: accept },
     signal: AbortSignal.timeout(timeout),
@@ -697,16 +705,20 @@ async function download(url, { timeout, userAgent, accept, maxBytes }) {
     await response.body?.cancel().catch(() => {});
     return { status: response.status, data: null };
   }
+  if (!response.body) return { status: response.status, data: null };
   const chunks = [];
   let size = 0;
+  let tooBig = false;
   for await (const chunk of response.body) {
     size += chunk.length;
     if (size > maxBytes) {
-      await response.body.cancel().catch(() => {});
-      break;
+      tooBig = true;
+      break; // leaving the loop cancels the rest of the download
     }
     chunks.push(chunk);
   }
+  // A cut-off web page still has its <head>; a cut-off image is useless.
+  if (tooBig && !keepStart) return { status: response.status, data: null };
   return { status: response.status, data: Buffer.concat(chunks) };
 }
 
@@ -742,7 +754,8 @@ async function lookupShareImage(config, draft) {
       timeout: PAGE_TIMEOUT_MS,
       userAgent: BROWSER_USER_AGENT,
       accept: "text/html,application/xhtml+xml",
-      maxBytes: 3 * 1024 * 1024,
+      maxBytes: 1024 * 1024,
+      keepStart: true,
     });
     if (!data) return { state: "error" };
     const html = data.toString("utf8");
@@ -779,7 +792,23 @@ async function resolveImages(config, drafts, previousById, sharp, stagingDir, no
   const staged = []; // file names inside stagingDir
   const entries = [];
   let pageLookups = 0;
-  const shareImagesSeen = new Map(); // og:image (without query) -> first post id
+  let pageErrorsInARow = 0;
+
+  // Share images are compared by content: the very same picture turning up
+  // on two different posts is Patreon's generic card, not the post's art.
+  let fingerprints = null; // Map: sha256 of a saved image -> post id
+  const fingerprint = (data) => createHash("sha256").update(data).digest("hex");
+  async function knownFingerprints() {
+    if (fingerprints) return fingerprints;
+    fingerprints = new Map();
+    const names = await fs.readdir(config.imageDir).catch(() => []);
+    for (const name of names) {
+      if (!OUR_IMAGE_FILE.test(name)) continue;
+      const data = await fs.readFile(path.join(config.imageDir, name)).catch(() => null);
+      if (data) fingerprints.set(fingerprint(data), name.slice(0, name.lastIndexOf("-")));
+    }
+    return fingerprints;
+  }
 
   for (const draft of drafts) {
     if (draft.locked) {
@@ -799,27 +828,22 @@ async function resolveImages(config, drafts, previousById, sharp, stagingDir, no
       continue;
     }
 
-    let partial = false;
+    let partial = false; // true = try this post again on the next run
+    const fromPage = draft.sources.length === 0;
     const wanted = []; // URL objects, in order
-    if (draft.sources.length > 0) {
+    if (!fromPage) {
       for (const source of draft.sources) {
         const url = allowedImageUrl(config, source.src, PATREON_SITE);
         if (url) wanted.push(url);
       }
-    } else if (pageLookups >= MAX_PAGE_LOOKUPS_PER_RUN) {
-      partial = true; // out of budget for this run: pick it up next time
+    } else if (pageLookups >= config.pageLookups || pageErrorsInARow >= 3) {
+      partial = true; // out of budget (or Patreon's site is refusing us) for this run
     } else {
-      pageLookups++;
+      if (pageLookups++ > 0) await sleep(250);
       const found = await lookupShareImage(config, draft);
-      if (found.state === "found") {
-        const identity = `${found.url.hostname}${found.url.pathname}`;
-        const firstSeenOn = shareImagesSeen.get(identity);
-        // The same share image on two different posts is a generic one.
-        if (firstSeenOn === undefined) {
-          shareImagesSeen.set(identity, draft.id);
-          wanted.push(found.url);
-        }
-      } else if (found.state === "error") {
+      pageErrorsInARow = found.state === "error" ? pageErrorsInARow + 1 : 0;
+      if (found.state === "found") wanted.push(found.url);
+      else if (found.state === "error") {
         const ageDays = (now - Date.parse(draft.publishedAt)) / 86_400_000;
         if (ageDays < PAGE_LOOKUP_RETRY_DAYS) partial = true;
       }
@@ -841,8 +865,15 @@ async function resolveImages(config, drafts, previousById, sharp, stagingDir, no
       }
       if (!prepared) {
         stats.failed++;
-        if (draft.sources.length > 0) partial = true; // retry on the next run
+        if (!fromPage) partial = true;
         continue;
+      }
+      if (fromPage) {
+        const known = await knownFingerprints();
+        const print = fingerprint(prepared.data);
+        const owner = known.get(print);
+        if (owner !== undefined && owner !== draft.id) continue; // generic share image
+        known.set(print, draft.id);
       }
       const name = `${draft.id}-${images.length + 1}.${prepared.ext}`;
       await fs.writeFile(path.join(stagingDir, name), prepared.data);
@@ -894,6 +925,7 @@ function readConfig() {
     forceRefresh: envFlag("PATREON_FORCE_REFRESH"),
     allowEmpty: envFlag("PATREON_ALLOW_EMPTY"),
     pageSize: Number.isInteger(pageSize) && pageSize > 0 ? String(pageSize) : "50",
+    pageLookups: /^\d+$/.test(env("PATREON_PAGE_LOOKUPS")) ? Number(env("PATREON_PAGE_LOOKUPS")) : PAGE_LOOKUPS_PER_RUN,
   };
   remember(config.accessToken);
   remember(config.refreshToken);
@@ -934,7 +966,8 @@ export async function main() {
   try {
     const { entries, staged, stats } = await resolveImages(config, drafts, previous.byId, sharp, stagingDir, now);
 
-    // 3. Only now touch the repo: new images, then the list, then clean-up.
+    // 3. Only now touch the repo: clear out images that no longer belong to
+    //    any post, put the new ones in place, then write the list.
     const output = `${JSON.stringify({ campaignUrl: campaign.campaignUrl, posts: entries }, null, 2)}\n`;
     await fs.mkdir(config.imageDir, { recursive: true });
     await fs.mkdir(path.dirname(config.dataFile), { recursive: true });
@@ -942,7 +975,6 @@ export async function main() {
     const keep = new Set();
     for (const entry of entries) for (const image of entry.images ?? []) keep.add(path.basename(image));
 
-    // Drop old files of re-downloaded posts first (the extension may differ).
     let removed = 0;
     for (const name of await fs.readdir(config.imageDir)) {
       if (OUR_IMAGE_FILE.test(name) && !keep.has(name)) {
@@ -983,7 +1015,7 @@ if (invokedDirectly) {
       const message =
         error instanceof SyncError
           ? error.message
-          : `Patreon sync stopped because of an unexpected problem: ${error?.message ?? error}. Site left unchanged.`;
+          : `Patreon sync stopped because of an unexpected problem: ${error?.message ?? error}`;
       const line = redact(message).replace(/\s+/g, " ").trim();
       console.error(process.env.GITHUB_ACTIONS ? `::error title=Patreon sync failed::${line}` : `Patreon sync failed: ${line}`);
       process.exitCode = 1;
