@@ -113,12 +113,15 @@ To keep the bill small, the site asks for as little as possible:
 - **Every 30 minutes** it asks only: "anything newer than the newest post I
   already have?" When you have not posted, X hands over nothing and that
   costs nothing.
-- **Once a day** (at the first check after midnight, UTC time) it reads
-  your latest 20 posts again in full. That is how it notices posts you
-  deleted or edited (see
+- **Twice a day** it reads your latest 20 posts again in full: at the
+  first check after midnight and again in the hour after midday (both in
+  UTC time; the midday one has two tries, at 12:17 and 12:47). That is how
+  it notices posts you deleted or edited (see
   [The rules it follows for you](#the-rules-it-follows-for-you)).
 
-So the most a day can cost is about:
+Because X charges for the same post only once per day, reading the same 20
+posts again at midday adds nothing to the bill. So a day normally costs
+about:
 
 > **(20 + the posts you made that day) × $0.005**
 
@@ -127,12 +130,25 @@ post. Posts without a picture count too: X hands them over (and charges)
 before the site can see that there is no picture. The very first run also
 pays one cent once, to look up your account.
 
+**The honest worst case.** X calls its once-per-day rule a "soft
+guarantee" — it says it applies in the vast majority of cases, not always.
+If X did not apply it at all, each of the three full reads of a day would
+be charged separately:
+
+> **3 × 20 × $0.005 = $0.30 a day, about $9 a month**
+
+and posts without pictures that are newer than your newest picture post
+would be charged again at each 30-minute check on top of that. This is not
+expected, but it is the reason to **set the spending limit in Part 2**: with
+a limit of $5, that is the most X can ever take in a month, whatever
+happens.
+
 **To make it cheaper,** lower the number 20:
 
 1. On GitHub: **Settings → Secrets and variables → Actions → Variables**.
 2. **New repository variable**, name `X_MAX_POSTS`, value for example `10`.
 
-| `X_MAX_POSTS` | Daily check | About per month |
+| `X_MAX_POSTS` | Per day | About per month |
 | --- | --- | --- |
 | `20` (normal) | $0.10 | $3.00 |
 | `10` | $0.05 | $1.50 |
@@ -153,17 +169,18 @@ Console.
 - **New posts take up to about 35–40 minutes to show up**: up to 30 minutes
   until the next check, plus a few minutes for the site to rebuild. In a
   hurry? Do Part 5 again to check right now.
-- **Deleted and edited posts** disappear or update at the next daily check,
-  so within a day. To do it right now: **Actions → Sync X posts → Run
+- **Deleted and edited posts** disappear or update at the next full check
+  (just after midnight and just after midday, UTC), so normally within
+  about 12 hours. To do it right now: **Actions → Sync X posts → Run
   workflow**, tick **Re-check everything now**, and run it.
 - **Hiding a post, how many are shown, and 18+** are settings of the page,
   in `content/pages/updates.yml` (`xHide`, `xShown`, `xAdultMarker`,
   `xAllAdult`). Posts that X itself marks as sensitive are always kept
   behind the site's 18+ question.
 - **Once a day you will see a small commit named "Sync X posts"** even if
-  you posted nothing. That is the daily check writing down its date. The
-  rest of the day, nothing is saved and the site is not rebuilt unless
-  something changed on X.
+  you posted nothing. That is the first check of the day writing down its
+  date. The rest of the day (the midday check included), nothing is saved
+  and the site is not rebuilt unless something changed on X.
 - **If you change your @name on X**, change the `X_USERNAME` variable too
   (Part 4, step 7: click the variable and edit it).
 - **Your X account must be public.** If your posts are protected (private),
@@ -177,11 +194,13 @@ X has rules for anyone who shows X posts on their own website
 (<https://docs.x.com/developer-guidelines>). The sync and the site are built
 to keep them, so you don't have to think about it:
 
-- **A post you delete on X leaves the site within about a day** — X asks
-  for 24 hours. That is what the daily check is for. Its pictures are
-  removed from the site too. (If you delete something just after that
-  day's check, it can take the full day until the next one. To be sure,
-  use **Re-check everything now**, described above.)
+- **A post you delete on X leaves the site within 24 hours**, as X
+  requires — normally within about 12. That is what the two full checks a
+  day are for: whenever you delete something, the next one is at most half
+  a day away. Its pictures are removed from the site too. (GitHub sometimes
+  starts a check late or skips one; that is why the midday check gets two
+  tries. If you want a post gone right now, use **Re-check everything
+  now**, described above.)
 - **Every post links back to the post on X** and shows the date you posted
   it.
 - **Your text is shown as you wrote it** — not shortened, not reworded. The
@@ -274,11 +293,13 @@ sync reports it as described above and the site keeps what it had.
   sells. X advertises $20 of free credits for new accounts after a first
   purchase, but says this is still being rolled out — don't count on it.
 - **That X really charges only once a day for the same post.** X states
-  this but calls it a "soft guarantee". The cost estimate above relies on
-  it in one case: posts without pictures that are newer than your newest
-  picture post are handed over again at every check until the next picture
-  post. The spending limit from Part 2 is what protects you if X counts
-  differently.
+  this but calls it a "soft guarantee". The normal cost estimate relies on
+  it in two places: the midday re-read of your latest posts, and posts
+  without pictures that are newer than your newest picture post (they are
+  handed over again at every check until the next picture post). "The
+  honest worst case" under [What it costs](#what-it-costs) says what it
+  would cost otherwise. The spending limit from Part 2 is what protects
+  you if X counts differently.
 - **Whether the pictures attached to a post are charged separately.** X's
   price list only names posts, so the estimate assumes they are not.
 - **How X counts "the latest 20".** Replies and reposts are excluded; X's
