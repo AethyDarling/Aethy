@@ -9,7 +9,7 @@ import { process as processSeries } from "@/content/process";
 import Hero from "@/components/hero/Hero";
 
 // The homepage: identity, then the work, then process stages, a character,
-// the codex, credits, and contact. Everything here is SFW-only and only
+// credits, and contact. Everything here is SFW-only and only
 // files that actually exist render.
 
 type HomePiece = { src: string; file: string; alt: string };
@@ -195,26 +195,6 @@ export default function HomePage() {
           </Link>
         </section>
       )}
-
-      <section className="container-page pt-24 sm:pt-32" aria-label="Aether Codex">
-        <Link
-          href="/codex/"
-          className="group flex items-baseline justify-between gap-6 border-t border-b border-line py-8 sm:py-10"
-        >
-          <span className="block">
-            <span className="font-display text-2xl sm:text-4xl text-bone leading-none block">
-              Aether Codex
-            </span>
-            <span className="text-muted text-sm leading-relaxed block mt-3 max-w-lg">
-              A physics-based hard-magic system, fully documented. Technical
-              concept work, separate from the artwork.
-            </span>
-          </span>
-          <span className="draw-link text-sm text-muted group-hover:text-bone transition-colors shrink-0">
-            Read
-          </span>
-        </Link>
-      </section>
 
       {site.credits.length > 0 && (
         <section className="container-page pt-24 sm:pt-32" aria-label="Selected credits">

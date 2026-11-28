@@ -45,17 +45,6 @@ export type SiteConfig = {
    * Leave [] to hide the section entirely until you have entries.
    */
   credits: string[];
-  /**
-   * The Aether Codex; your physics-based magic system passion project,
-   * showcased on its own page as technical concept work outside the art
-   * sphere. It stands apart from the artwork and process pages entirely.
-   */
-  codex: {
-    /** The codex's full web address, starting with https://. */
-    url: string;
-    /** A paragraph (or two, with \n\n between) introducing what's there. */
-    blurb: string;
-  };
   /** Your longer bio for the about section; a paragraph or two, all inside the quotes. Use \n\n for a paragraph break. */
   bio: string;
   /** The site's web address (used for sharing links and previews). */
@@ -94,13 +83,6 @@ export const site: SiteConfig = {
     "The Aether Codex: author and designer of a physics-based hard-magic system (aethercodex.org)",
     "Aethy: original mascot design and ongoing anatomy development",
   ],
-
-  // Your Aether Codex site; the /codex/ page links out to it.
-  codex: {
-    url: "https://www.aethercodex.org",
-    blurb:
-      "The Aether Codex is a passion project separate from my artwork: a fully custom, layered-field hard-magic system. It is built from foundations up through the Grand Unified Aether Equation, with rules, costs, and constraints that hold under scrutiny, and applications that follow from the mechanics.\n\nIt is the technical side of concept work: systems design, internal consistency, and reference-grade documentation.",
-  },
 
   // Your bio for the about page.
   bio: "I'm Aethy, a concept artist with 4+ years in the field and a love for anatomy and realism in my work.",
