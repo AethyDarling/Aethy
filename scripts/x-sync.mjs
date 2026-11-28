@@ -489,6 +489,12 @@ function createApi(config) {
       if (tolerate.includes(status)) return { status, body };
 
       if (status === 403) {
+        if (/client IP not allowed/i.test(readProblem(body).detail)) {
+          // X's documented answer when the developer account has an IP allowlist.
+          throw new SyncError(
+            `X refused access because your X developer account only accepts requests from a fixed list of internet addresses (its "IP allowlist" is on), and GitHub's computers are not on it. Remove the rules under Settings -> IP allowlist in the X Developer Console -- see ${SETUP_DOC}. Site left unchanged.`,
+          );
+        }
         throw new SyncError(
           `X refused access (HTTP 403).${problemNote(body)} The app may not be set up for reading posts yet -- check it against ${SETUP_DOC}. Site left unchanged.`,
         );
