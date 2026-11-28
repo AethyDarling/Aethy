@@ -177,8 +177,11 @@ X has rules for anyone who shows X posts on their own website
 (<https://docs.x.com/developer-guidelines>). The sync and the site are built
 to keep them, so you don't have to think about it:
 
-- **A post you delete on X leaves the site within a day.** That is what the
-  daily check is for. Its pictures are removed from the site too.
+- **A post you delete on X leaves the site within about a day** — X asks
+  for 24 hours. That is what the daily check is for. Its pictures are
+  removed from the site too. (If you delete something just after that
+  day's check, it can take the full day until the next one. To be sure,
+  use **Re-check everything now**, described above.)
 - **Every post links back to the post on X** and shows the date you posted
   it.
 - **Your text is shown as you wrote it** — not shortened, not reworded. The
@@ -188,9 +191,9 @@ to keep them, so you don't have to think about it:
 - **Nothing from X is shown inside a frame**, and videos are never copied:
   a video stays on X and the site only links to it.
 
-One thing to keep in mind: the 24-hour promise only holds **while the sync
-is running**. If it is broken or paused for more than a day and you delete a
-post on X in that time, take it off the site yourself (see
+One thing to keep in mind: this only holds **while the sync is running**.
+If it is broken or paused for more than a day and you delete a post on X in
+that time, take it off the site yourself (see
 [Turning it off](#turning-it-off)).
 
 ## When it stops working

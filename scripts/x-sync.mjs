@@ -419,6 +419,7 @@ function problemNote(body) {
 /** Out of credits, or a spending limit / usage cap was reached. */
 function isCreditProblem(status, body) {
   if (status === 402) return true;
+  if (status !== 403 && status !== 429) return false;
   const { type, title, detail } = readProblem(body);
   return /credit|usage-capped|usage ?cap|spend(ing)? ?(cap|limit)|billing/i.test(`${type} ${title} ${detail}`);
 }
@@ -465,7 +466,7 @@ function createApi(config) {
         );
       }
 
-      if (status !== 200 && isCreditProblem(status, body)) {
+      if (isCreditProblem(status, body)) {
         throw new SyncError(
           `X says your developer account is out of credits or has reached its spending limit (HTTP ${status}). Add credits at console.x.com -- see ${SETUP_DOC}. Site left unchanged; it keeps the posts it already had.`,
         );
