@@ -74,12 +74,7 @@ Patreon, nothing happens and the site is not rebuilt.
   until the next check, plus a few minutes for the site to rebuild. In a
   hurry? Do Part 3 again to check right now.
 - **Drafts and scheduled posts** do not appear until they are published.
-- **Pictures:** pictures you place *inside the text* of a public post are
-  copied to the site. Patreon does not hand out a post's cover picture or
-  gallery pictures to tools like this one, so the site tries to pick up the
-  post's preview picture instead — that does not always work. If a public
-  post shows up without its picture, add the picture inside the post text on
-  Patreon as well.
+- **Pictures** have their own section just below.
 - **Changing a post from public to patron-only** removes its text and
   pictures from the site at the next check. (Older versions of the site's
   files remain in the repository's history on GitHub, as with anything that
@@ -91,17 +86,48 @@ Patreon, nothing happens and the site is not rebuilt.
 - The folder `public/patreon` and the file `content/patreon/posts.json` are
   written by the robot. Don't edit them by hand; changes get overwritten.
 
+## Pictures
+
+Patreon only hands over pictures that sit **inside the text** of a post.
+Those are copied to the site automatically.
+
+The cover picture or gallery of a classic "image post" does not come
+through — Patreon simply does not give it out. Such a post appears on the
+site as title, text and a link to Patreon, without its picture. (The robot
+does try to pick up the post's preview picture as a stand-in, but Patreon's
+website usually turns it away, so don't count on it.)
+
+You can attach pictures to any **public** post yourself:
+
+1. Upload the picture to the folder `public/art/patreon/`.
+2. Open `content/pages/patreon.yml` and add the post under `pictures:`,
+   with the post's link and the picture's path (starting with `/art/`):
+
+   ```yaml
+   pictures:
+     - post: https://www.patreon.com/posts/my-new-painting-12345
+       images:
+         - /art/patreon/my-new-painting.webp
+   ```
+
+3. Save. The picture shows on that post after the site rebuilds.
+
+Patron-only posts never show pictures on the site, even if you list them
+here.
+
 ## When the connection stops working
 
 Patreon keys can stop working — some expire after a few weeks, and Patreon
 sometimes replaces them. When that happens:
 
-- GitHub sends an email saying the run **Sync Patreon posts** failed. (It
-  goes to the GitHub account that last changed the schedule, and may repeat
-  until the key is replaced. To stop the emails in the meantime, pause the
-  sync — see "Turning it off" below.)
 - **Your site keeps working** and keeps showing the posts it already had. It
   just stops receiving new ones.
+- You are told **once**, not every 30 minutes:
+  - GitHub sends one email saying the run **Sync Patreon posts** failed.
+  - An issue named **Patreon sync needs attention** appears under the
+    **Issues** tab of the repository. It says, in one line, what went wrong.
+- While the problem lasts, the checks keep running quietly in the
+  background. No more emails.
 
 To fix it:
 
@@ -111,12 +137,17 @@ To fix it:
    to refresh the token, click it first and copy the new one.
 3. On GitHub go to **Settings → Secrets and variables → Actions**, click
    `PATREON_ACCESS_TOKEN`, paste the new key and save.
-4. Run it once by hand (Part 3) and check for the green tick.
+4. Run it once by hand (Part 3) and check for the green tick — or simply
+   wait for the next check.
 
-Other things that can show up in a failed run, and what they mean:
+As soon as a check works again, the issue gets the comment "Sync is working
+again." and **closes by itself**. You don't have to tidy anything up.
+
+Other messages you may see in that issue, and what they mean:
 
 - *"Could not reach Patreon"* or *"Patreon is having trouble"*: Patreon was
-  down for a moment. Nothing to do; the next check tries again.
+  down for a moment. Nothing to do; the next check tries again and the
+  issue closes by itself.
 - *"Patreon returned no posts at all"*: a safety stop so a Patreon hiccup
   cannot empty your site. If it keeps happening, ask for help.
 
@@ -157,8 +188,8 @@ To create the `GH_SECRETS_PAT` value:
 
 With these in place, when Patreon rejects the old key the robot asks Patreon
 for a new one, saves it back into your GitHub secrets and carries on. (This
-GitHub token has an expiry date of its own; when it runs out, the robot goes
-back to emailing you as described above.)
+GitHub token has an expiry date of its own; when it runs out, you are back
+to the one email and the issue described above.)
 
 ## Turning it off
 
