@@ -1,29 +1,37 @@
 "use client";
 
-import type { Video } from "@/lib/content/schema";
+import type { TikTokVideo, Video } from "@/lib/content/schema";
 import type { PageText } from "@/lib/content/defaults";
 import { formatDate } from "@/lib/text";
 import { useNsfw } from "@/components/NsfwContext";
 import { useSite } from "@/components/SiteContext";
 import NsfwToggle from "@/components/NsfwToggle";
 import VideoEmbed from "@/components/media/VideoEmbed";
+import TikTokGrid from "@/components/videos/TikTokGrid";
 
 // The videos page: stream recordings first, then everything else, each as
-// a grid of click-to-play cards. A video flagged nsfw is filtered out of
+// a grid of click-to-play cards, then the synced TikToks as their own
+// section (TikTokGrid). A video flagged nsfw is filtered out of
 // the data BEFORE render unless the visitor has confirmed 18+, so neither
 // its poster, its title, nor its player ever mounts ahead of consent.
+// The one 18+ switch here covers the whole page, TikToks included.
 export default function VideoList({
   videos,
+  tiktoks = [],
+  tiktokUrl = "",
   text,
 }: {
   videos: Video[];
+  tiktoks?: TikTokVideo[];
+  tiktokUrl?: string;
   text: PageText["videos"];
 }) {
   const { showNsfw } = useNsfw();
   const { labels } = useSite();
 
   const visible = videos.filter((v) => showNsfw || !v.nsfw);
-  const hasAdult = videos.some((v) => v.nsfw);
+  const hasAdult = videos.some((v) => v.nsfw) || tiktoks.some((v) => v.nsfw);
+  const tiktoksShown = tiktoks.some((v) => showNsfw || !v.nsfw);
 
   // A section with nothing viewable in it is left off the page.
   const sections = [
@@ -47,7 +55,7 @@ export default function VideoList({
         </div>
       )}
 
-      {sections.length === 0 && (
+      {sections.length === 0 && !tiktoksShown && (
         <div className="border border-line p-10 text-center">
           <p className="text-muted text-sm">{text.empty}</p>
         </div>
@@ -98,6 +106,8 @@ export default function VideoList({
           </div>
         </section>
       ))}
+
+      <TikTokGrid videos={tiktoks} profileUrl={tiktokUrl} text={text} />
     </>
   );
 }

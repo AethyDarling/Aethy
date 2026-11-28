@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getVideos, getVideosPage } from "@/lib/content";
+import { getTikTokProfileUrl, getTikTokVideos, getVideos, getVideosPage } from "@/lib/content";
 import SectionHeading from "@/components/SectionHeading";
 import VideoList from "@/components/videos/VideoList";
 
@@ -20,6 +20,7 @@ export default function VideosPage() {
   const channels = [
     { url: page.youtubeUrl, label: text.youtubeLink },
     { url: page.twitchUrl, label: text.twitchLink },
+    { url: page.tiktokUrl, label: text.tiktokLink },
   ].filter((c) => /^https?:\/\//i.test(c.url) && c.label);
 
   return (
@@ -48,7 +49,12 @@ export default function VideosPage() {
         </p>
       )}
 
-      <VideoList videos={getVideos()} text={text} />
+      <VideoList
+        videos={getVideos()}
+        tiktoks={getTikTokVideos()}
+        tiktokUrl={getTikTokProfileUrl()}
+        text={text}
+      />
     </div>
   );
 }

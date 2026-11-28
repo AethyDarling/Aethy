@@ -69,11 +69,14 @@ export default function TikTokGrid({
         {visible.map((v) => {
           const day = v.publishedAt.slice(0, 10);
           const href = webAddress(v.url);
+          // The player only needs the video's number, so the tile still
+          // plays when the saved link is in a form the site can't read.
+          const playUrl = /^\d+$/.test(v.id) ? `https://www.tiktok.com/player/v1/${v.id}` : v.url;
           return (
             <article key={v.id} className="min-w-0">
               {/* A missing cover is passed as "": a plain panel with the play button. */}
               <VideoEmbed
-                url={v.url}
+                url={playUrl}
                 title={v.caption || `${text.tiktokTitle} ${formatDate(day)}`.trim()}
                 poster={v.cover}
                 playLabel={text.play}
@@ -82,14 +85,14 @@ export default function TikTokGrid({
               {v.caption && (
                 <p
                   title={v.caption}
-                  className="text-muted text-sm leading-relaxed break-words line-clamp-2 pt-3"
+                  className="text-muted text-sm leading-relaxed break-words line-clamp-2 mt-3"
                 >
                   {v.caption}
                 </p>
               )}
               <p
                 className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted ${
-                  v.caption ? "mt-1.5" : "pt-3"
+                  v.caption ? "mt-1.5" : "mt-3"
                 }`}
               >
                 <time dateTime={v.publishedAt}>{formatDate(day)}</time>
