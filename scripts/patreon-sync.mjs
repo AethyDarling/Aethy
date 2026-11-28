@@ -734,7 +734,7 @@ const GENERIC_SHARE_IMAGE = /\/meta-image\/|\/p\/campaign\/|\/p\/user\/|\/campai
 
 function looksGenericShareImage(url, postId) {
   const target = `${url.hostname}${url.pathname}`;
-  if (new RegExp(`/post/${postId}(/|$)`).test(url.pathname)) return false; // clearly this post's own media
+  if (url.pathname.includes(`/p/post/${postId}/`)) return false; // this post's own uploaded media
   return GENERIC_SHARE_IMAGE.test(target);
 }
 
@@ -781,6 +781,10 @@ async function previousImagesStillThere(config, previous, id) {
     if (!(await exists(path.join(config.imageDir, path.basename(image))))) return false;
   }
   return true;
+}
+
+function isRecent(draft, now) {
+  return (now - Date.parse(draft.publishedAt)) / 86_400_000 < PAGE_LOOKUP_RETRY_DAYS;
 }
 
 /**
@@ -836,17 +840,18 @@ async function resolveImages(config, drafts, previousById, sharp, stagingDir, no
         const url = allowedImageUrl(config, source.src, PATREON_SITE);
         if (url) wanted.push(url);
       }
-    } else if (pageLookups >= config.pageLookups || pageErrorsInARow >= 3) {
-      partial = true; // out of budget (or Patreon's site is refusing us) for this run
+    } else if (pageErrorsInARow >= 3) {
+      // Patreon's website is refusing us (it often blocks automated
+      // visitors). Stop asking for this run; only recent posts are retried.
+      partial = isRecent(draft, now);
+    } else if (pageLookups >= config.pageLookups) {
+      partial = true; // out of budget for this run: pick it up next time
     } else {
       if (pageLookups++ > 0) await sleep(250);
       const found = await lookupShareImage(config, draft);
       pageErrorsInARow = found.state === "error" ? pageErrorsInARow + 1 : 0;
       if (found.state === "found") wanted.push(found.url);
-      else if (found.state === "error") {
-        const ageDays = (now - Date.parse(draft.publishedAt)) / 86_400_000;
-        if (ageDays < PAGE_LOOKUP_RETRY_DAYS) partial = true;
-      }
+      else if (found.state === "error") partial = isRecent(draft, now);
     }
 
     const images = [];
