@@ -4,8 +4,9 @@
 # content/patreon/posts.json and public/patreon/. This workflow commits and
 # pushes ONLY when those files actually changed; that push is what makes
 # Cloudflare rebuild the site. If Patreon is unreachable or the token has
-# expired, the run fails, nothing is committed and the site keeps the posts
-# it already had.
+# expired, nothing is committed and the site keeps the posts it already had;
+# the owner is told once, through one failed run and an issue named
+# "Patreon sync needs attention" that closes itself when the sync works again.
 #
 # Setup guide for the site owner: docs/patreon-setup.md
 name: Sync Patreon posts
@@ -22,7 +23,8 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: write # commit the synced posts
+  issues: write # open/close the "Patreon sync needs attention" issue
 
 # Never run two syncs at once; a new one waits for the running one.
 concurrency:
@@ -64,7 +66,12 @@ jobs:
 
       # Without a PATREON_ACCESS_TOKEN secret the script prints a notice and
       # exits successfully, so repos that never set this up stay green.
+      #
+      # A failure here does not fail the job straight away: the step only
+      # records "ok" or "failed", and the next step decides whether the owner
+      # still has to be told. The script's own messages never contain tokens.
       - name: Fetch posts from Patreon
+        id: fetch
         env:
           PATREON_ACCESS_TOKEN: ${{ secrets.PATREON_ACCESS_TOKEN }}
           PATREON_REFRESH_TOKEN: ${{ secrets.PATREON_REFRESH_TOKEN }}
@@ -78,9 +85,99 @@ jobs:
           if [ "$HAS_SECRETS_PAT" = "true" ]; then
             export PATREON_TOKEN_OUT="$RUNNER_TEMP/patreon-tokens.json"
           fi
-          node scripts/patreon-sync.mjs
+          ERROR_FILE="$RUNNER_TEMP/patreon-error.txt"
+          rm -f "$ERROR_FILE"
+          if node scripts/patreon-sync.mjs 2> "$ERROR_FILE"; then
+            echo "result=ok" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=failed" >> "$GITHUB_OUTPUT"
+          fi
+          # Show what the script said, as plain text. Whether it becomes a red
+          # error or a quiet warning is decided in the next step.
+          sed -E 's/^::error[^:]*:://' "$ERROR_FILE" >&2
+
+      # One notification per problem instead of one every 30 minutes:
+      #   first failure      -> open the issue "Patreon sync needs attention"
+      #                         and fail this run (one email from GitHub)
+      #   still failing      -> warning only, the run stays green (no email)
+      #   working again      -> comment on the issue and close it
+      # If issues are switched off or GitHub refuses, a failed sync simply
+      # fails the run, every time.
+      - name: Report a broken sync once
+        if: steps.fetch.outputs.result == 'failed' || env.HAS_PATREON_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FETCH_RESULT: ${{ steps.fetch.outputs.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GUIDE_URL: ${{ github.server_url }}/${{ github.repository }}/blob/main/docs/patreon-setup.md
+        run: |
+          TITLE="Patreon sync needs attention"
+          ERROR_FILE="$RUNNER_TEMP/patreon-error.txt"
+
+          # Prints the number of the open issue with exactly this title, or
+          # nothing. Fails when issues are switched off or GitHub refuses.
+          find_issue() {
+            gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+              --search "\"$TITLE\" in:title" --json number,title --limit 30 \
+              | jq -r --arg title "$TITLE" '[.[] | select(.title == $title)][0].number // empty'
+          }
+
+          if [ "$FETCH_RESULT" != "failed" ]; then
+            if ISSUE="$(find_issue)" && [ -n "$ISSUE" ]; then
+              if gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Sync is working again." > /dev/null \
+                && gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" > /dev/null; then
+                echo "The sync is working again - closed issue #$ISSUE."
+              else
+                echo "::warning title=Patreon sync::The sync is working again, but issue #$ISSUE could not be closed. Please close it by hand."
+              fi
+            fi
+            exit 0
+          fi
+
+          # The script's one-line message for humans (nothing else from its
+          # output is passed on).
+          MESSAGE=""
+          if [ -s "$ERROR_FILE" ]; then
+            MESSAGE="$(grep -E '^(::error[^:]*::|Patreon sync failed: )' "$ERROR_FILE" | tail -n 1 \
+              | sed -E 's/^::error[^:]*:://; s/^Patreon sync failed: //' | cut -c1-600 || true)"
+          fi
+          if [ -z "$MESSAGE" ]; then
+            MESSAGE="The sync stopped unexpectedly. Open the failed run for details."
+          fi
+
+          if ! ISSUE="$(find_issue)"; then
+            echo "The list of issues could not be read, so this run is simply marked as failed."
+            echo "::error title=Patreon sync failed::$MESSAGE"
+            exit 1
+          fi
+
+          if [ -n "$ISSUE" ]; then
+            echo "::warning title=Patreon sync is still failing::$MESSAGE (Already reported in issue #$ISSUE, so no new email is sent.)"
+            exit 0
+          fi
+
+          BODY_FILE="$RUNNER_TEMP/patreon-issue.md"
+          {
+            printf '%s\n\n' "The automatic copy of your Patreon posts to the website has stopped working."
+            printf '%s\n\n> %s\n\n' "**What the sync reported**" "$MESSAGE"
+            printf '%s\n\n' "**What this means**"
+            printf '%s\n\n' "Your site is fine and keeps showing the posts it already had. New Patreon posts will not appear until this is sorted out. Most often the Patreon key has expired and needs to be pasted in again, which takes a couple of minutes. If the message above says Patreon could not be reached or is having trouble, you do not need to do anything: it fixes itself."
+            printf '%s\n\n' "**What to do**"
+            printf '%s\n\n' "Follow \"When the connection stops working\" in docs/patreon-setup.md: $GUIDE_URL"
+            printf '%s\n\n' "You will not get more emails about this problem. This issue closes by itself as soon as the sync works again."
+            printf '%s\n' "Failed run: $RUN_URL"
+          } > "$BODY_FILE"
+          if gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$BODY_FILE" > /dev/null; then
+            echo "Opened the issue \"$TITLE\"."
+          else
+            echo "The issue \"$TITLE\" could not be created, so every failing run will be marked as failed."
+          fi
+          rm -f "$BODY_FILE"
+          echo "::error title=Patreon sync failed::$MESSAGE"
+          exit 1
 
       - name: Publish if anything changed
+        if: steps.fetch.outputs.result == 'ok'
         run: |
           paths=()
           if [ -d content/patreon ]; then paths+=(content/patreon); fi
@@ -131,6 +228,6 @@ jobs:
             exit 1
           fi
 
-      - name: Remove temporary token file
+      - name: Remove temporary files
         if: always()
-        run: rm -f "$RUNNER_TEMP/patreon-tokens.json"
+        run: rm -f "$RUNNER_TEMP/patreon-tokens.json" "$RUNNER_TEMP/patreon-error.txt" "$RUNNER_TEMP/patreon-issue.md"
