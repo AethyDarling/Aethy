@@ -820,7 +820,7 @@ export async function main() {
 
   if (full && answer.posts.length === 0 && earlier.length > 0 && !config.allowEmpty) {
     throw new SyncError(
-      "X returned no posts at all although the site has some. Assuming a hiccup and leaving the site unchanged. (If the posts really were all removed, run the sync by hand with the box \"My X account really has no posts\" ticked.)",
+      "X returned no posts at all although the site has some. Assuming a hiccup and leaving the site unchanged. (If the posts really are all gone: Actions -> Sync X posts -> Run workflow, and tick \"My X account really has no posts now\". Outside GitHub: run with X_ALLOW_EMPTY=1.)",
     );
   }
 
