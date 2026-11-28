@@ -79,7 +79,7 @@ export default function PatreonPosts({
           <p className="text-muted text-sm">{text.empty}</p>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12 items-start">
           {visible.map((post) => (
             <article key={post.id} className="min-w-0 flex flex-col">
               {post.locked ? (
@@ -100,39 +100,42 @@ export default function PatreonPosts({
   );
 }
 
-// A patron-only post: label, title and date on a flat panel. The whole
-// panel is the link to the post on Patreon.
+// A patron-only post: a flat panel with the padlock where the picture
+// would be, then title and date. Nothing of the post's content is shown.
+// The whole panel is the link to the post on Patreon.
 function LockedPost({ post, text }: { post: PatreonPost; text: Text }) {
   return (
     <a
       href={webAddress(post.url)}
       target="_blank"
       rel="noopener noreferrer"
-      className="trace group flex flex-1 flex-col min-h-[14rem] border border-line bg-surface p-6 sm:p-8"
+      className="trace group flex flex-1 flex-col min-h-[18rem] border border-line bg-surface p-6 sm:p-8"
     >
-      <span className="flex items-center gap-2.5 font-sans text-[0.7rem] uppercase tracking-[0.08em] text-muted">
+      <span className="flex flex-1 flex-col items-center justify-center gap-3 pb-6 text-muted">
         <svg
           viewBox="0 0 24 24"
-          className="h-4 w-4 shrink-0"
+          className="h-5 w-5 shrink-0"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.5"
+          strokeWidth="1.25"
           aria-hidden
         >
           <path d="M8 11V8a4 4 0 0 1 8 0v3" />
           <path d="M5 11h14v9H5z" />
         </svg>
-        {text.lockedLabel}
+        <span className="font-sans text-[0.7rem] uppercase tracking-[0.08em] text-center">
+          {text.lockedLabel}
+        </span>
       </span>
 
       {post.title && (
-        <h3 className="font-display text-xl sm:text-2xl text-bone leading-snug break-words mt-5">
+        <h3 className="font-display text-xl sm:text-2xl text-bone leading-snug break-words mb-1.5">
           {post.title}
         </h3>
       )}
-      <span className="block text-sm text-muted mt-1.5">{postDate(post)}</span>
+      <span className="block text-sm text-muted">{postDate(post)}</span>
 
-      <span className="mt-auto pt-8 text-sm text-muted transition-colors group-hover:text-bone group-focus-visible:text-bone">
+      <span className="mt-4 text-sm text-muted transition-colors group-hover:text-bone group-focus-visible:text-bone">
         {text.lockedLink}
       </span>
     </a>
@@ -156,8 +159,11 @@ function PublicPost({
   const href = webAddress(post.url);
 
   // A video the site can play goes on top and every picture drops to the
-  // small row. One it can't play is left to the post itself on Patreon.
-  const playable = post.video !== "" && parseVideoUrl(post.video).provider !== "link";
+  // small row. One it can't play (some other host) becomes a plain link
+  // beside the link to the post.
+  const video = post.video ? parseVideoUrl(post.video) : null;
+  const playable = video !== null && video.provider !== "link";
+  const videoHref = video !== null && video.provider === "link" && video.url ? video.url : undefined;
   const mainImage = playable ? undefined : post.images[0];
   const extras = playable ? post.images : post.images.slice(1);
   const thumbs = extras.length > MAX_THUMBS ? extras.slice(0, MAX_THUMBS - 1) : extras;
@@ -248,16 +254,28 @@ function PublicPost({
             {post.excerpt}
           </p>
         )}
-        {href && text.publicLink && (
-          <p className="mt-4">
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="draw-link inline-block text-sm text-muted hover:text-bone transition-colors"
-            >
-              {text.publicLink}
-            </a>
+        {((href && text.publicLink) || (videoHref && text.open)) && (
+          <p className="flex flex-wrap gap-x-6 gap-y-2 mt-4">
+            {href && text.publicLink && (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="draw-link inline-block text-sm text-muted hover:text-bone transition-colors"
+              >
+                {text.publicLink}
+              </a>
+            )}
+            {videoHref && text.open && (
+              <a
+                href={videoHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="draw-link inline-block text-sm text-muted hover:text-bone transition-colors"
+              >
+                {text.open}
+              </a>
+            )}
           </p>
         )}
       </div>
