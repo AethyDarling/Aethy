@@ -4,6 +4,8 @@
 #
 # Each video or stream recording on the Videos page is one small file like
 # this one. You paste a link; the site turns it into a player.
+# (Your TikToks can also be brought over automatically, without a file per
+# video. That is set up once: see docs/tiktok-setup.md .)
 # The Videos page (and its menu link) appears once there is at least one.
 #
 # To add a video:
@@ -19,8 +21,9 @@
 # Put it in "quotes" if it contains a colon ( : ) or a hash ( # ).
 title: "Painting stream: night market, part 1"
 
-# The link to the video, copied from YouTube, Twitch or Vimeo.
+# The link to the video, copied from YouTube, Twitch, TikTok or Vimeo.
 # It must be the full link starting with https://
+# A TikTok link looks like  https://www.tiktok.com/@name/video/7301234567890123456
 url: https://www.youtube.com/watch?v=VIDEO_ID
 
 # stream = a recording of a live stream.

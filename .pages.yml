@@ -24,7 +24,8 @@
 #     nothing at all, write  key: ""  in the file by hand.
 #   - Saving a file in Pages CMS rewrites it, which removes its "#" notes.
 #     The hints under each box below repeat those notes.
-#   - content/patreon/posts.json is written by the Patreon sync and is left
+#   - content/patreon/posts.json, content/tiktok/videos.json and
+#     content/x/posts.json are written by the automatic syncs and are left
 #     out on purpose.
 # =============================================================================
 
@@ -407,7 +408,7 @@ content:
             label: Link
             type: string
             required: true
-            description: "Paste the YouTube, Twitch or Vimeo link. The site turns it into a player."
+            description: "Paste the link to the video on YouTube, Twitch, TikTok or Vimeo. The site turns it into a player."
             pattern:
               regex: "^https?://.+"
               message: "Paste the full link, starting with https://"
@@ -788,6 +789,28 @@ content:
             pattern:
               regex: "^(https?://.+)?$"
               message: "Paste the full link, starting with https://"
+          - name: tiktokUrl
+            label: Your TikTok profile
+            type: string
+            description: "Shown as a link at the top of the page. Leave empty to hide it."
+            pattern:
+              regex: "^(https?://.+)?$"
+              message: "Paste the full link, starting with https://"
+          - name: tiktokShown
+            label: TikTok - how many to show
+            type: number
+            description: Only matters once your TikToks are brought over automatically (setup guide in docs/tiktok-setup.md). How many of your newest TikToks to show. 0 hides the TikTok section.
+            options:
+              min: 0
+          - name: tiktokAdult
+            label: TikTok - treat every TikTok as 18+
+            type: boolean
+            description: Turn on to hide every TikTok until the visitor confirms 18+.
+          - name: tiktokHide
+            label: TikTok - videos to leave off the site
+            type: string
+            list: true
+            description: "Paste the link of each TikTok you don't want shown, one per row, for example https://www.tiktok.com/@you/video/7301234567890123456"
           - name: text
             label: Wording on this page
             type: object
@@ -805,11 +828,20 @@ content:
               - name: videosTitle
                 label: Heading of the videos section
                 type: string
+              - name: tiktokTitle
+                label: Heading of the TikTok section
+                type: string
               - name: youtubeLink
                 label: Link to your YouTube channel
                 type: string
               - name: twitchLink
                 label: Link to your Twitch channel
+                type: string
+              - name: tiktokLink
+                label: Link to your TikTok profile
+                type: string
+              - name: watchOnTiktok
+                label: Link under each TikTok
                 type: string
               - name: play
                 component: playVideo
@@ -832,6 +864,32 @@ content:
         operations:
           delete: false
         fields:
+          - name: xUrl
+            label: Your X (Twitter) profile
+            type: string
+            description: "For example https://x.com/yourname . Shown as a link by your X posts. Leave empty to hide it."
+            pattern:
+              regex: "^(https?://.+)?$"
+              message: "Paste the full link, starting with https://"
+          - name: xShown
+            label: X - how many posts to show
+            type: number
+            description: Only matters once your X posts are brought over automatically (setup guide in docs/x-setup.md). How many of your newest X posts to show. 0 hides the section.
+            options:
+              min: 0
+          - name: xAdultMarker
+            label: X - text that marks a post as 18+
+            type: string
+            description: Posts that X itself marks as sensitive are always hidden until the visitor confirms 18+. On top of that, any post whose text contains this is hidden too. Leave empty to switch this off.
+          - name: xAllAdult
+            label: X - treat every post as 18+
+            type: boolean
+            description: Turn on to hide every X post until the visitor confirms 18+.
+          - name: xHide
+            label: X - posts to leave off the site
+            type: string
+            list: true
+            description: "Paste the link of each post you don't want shown, one per row, for example https://x.com/you/status/1861234567890123456"
           - name: text
             label: Wording on this page
             type: object
@@ -845,6 +903,19 @@ content:
               - name: empty
                 label: Message when there are no updates
                 type: string
+              - name: xTitle
+                label: Heading above your X posts
+                type: string
+              - name: xProfileLink
+                label: Link to your X profile, next to that heading
+                type: string
+              - name: viewOnX
+                label: Link under each X post
+                type: string
+              - name: xVideo
+                label: Label on an X post with a video
+                type: string
+                description: The video itself plays on X.
               - name: play
                 component: playVideo
               - name: open
