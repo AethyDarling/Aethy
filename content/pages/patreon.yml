@@ -1,0 +1,39 @@
+# =============================================================================
+# PATREON PAGE — your Patreon posts, brought over automatically.
+# The posts themselves are fetched from Patreon and saved in
+# content/patreon/posts.json (don't edit that file, it is rewritten).
+# Setup steps are in docs/patreon-setup.md .
+# The page (and its menu link) stays hidden until posts have been synced.
+# =============================================================================
+
+# The address of your Patreon page, e.g. https://www.patreon.com/yourname
+patreonUrl: ""
+
+# Any public post whose title contains this text is treated as adult: it is
+# hidden until the visitor confirms 18+. Leave "" to switch this off.
+adultMarker: 18+
+
+# true = treat EVERY public Patreon post as adult (hidden until 18+ confirmed).
+allPostsAdult: false
+
+# Posts to leave off the site. Paste each post's link, one per line.
+#   hide:
+#     - https://www.patreon.com/posts/some-post-12345
+hide: []
+
+text:
+  title: Patreon
+  # Shown under the title. "" for none.
+  intro: ""
+  # The button to your Patreon page.
+  visitButton: Support me on Patreon
+  # On a patron-only post.
+  lockedLabel: Patrons only
+  lockedLink: Unlock on Patreon
+  # On a public post.
+  publicLink: View on Patreon
+  play: Play video
+  open: Open video
+  empty: No posts yet.
+  seoTitle: Patreon
+  seoDescription: Posts from Aethy's Patreon.

@@ -1,0 +1,42 @@
+# =============================================================================
+# GALLERY PAGE ("Work") — the page wording and how the filter buttons behave.
+# The pieces themselves are one small file each in content/gallery/ .
+# Series are one file each in content/series/ .
+# =============================================================================
+
+# Tags become filter buttons automatically. This tag is always listed first...
+firstTag: anatomy
+# ...and this one always last.
+lastTag: sketchbook
+
+text:
+  title: Work
+  # The filter button that shows everything.
+  all: All
+  # The label in front of the series buttons.
+  series: Series
+  openSeries: Open the series page
+  empty: Nothing in this category yet.
+  # Series page: the link back to the gallery.
+  backToGallery: All work
+  seriesEmpty: Nothing viewable in this series yet.
+  # The name used for a series that has no title. {n} = its number (01, 02 ...).
+  untitledSeries: Series {n}
+  # Search engines and link previews.
+  seoTitle: Gallery
+  seoDescription: Finished works and studies by Aethy, anatomy studies, character design, illustration, and reference sheets.
+  # {intro} = the series' own intro text. {artist} = your name.
+  seoSeries: A series by {artist}. {intro}
+  # Wording read aloud by screen readers on this page (not shown on screen).
+  # Rarely needs changing.
+  accessibility:
+    # The row of category filter buttons.
+    filterByCategory: Filter by category
+    # The row of series filter buttons.
+    filterBySeries: Filter by series
+    # The full-screen view that opens when a piece is clicked.
+    lightbox: Artwork
+    # The X button that closes that view.
+    closeLightbox: Close lightbox
+    # Series page: the previous / next series links at the bottom.
+    otherSeries: Other series

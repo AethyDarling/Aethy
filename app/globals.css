@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Palette values are injected on <html> by app/layout.tsx from content/theme.ts.
+/* Palette values are injected on <html> by app/layout.tsx from content/theme.yml.
    Edit colors THERE, these are only fallbacks so the page never renders unstyled. */
 :root {
   --c-ink: #0a0a0b;

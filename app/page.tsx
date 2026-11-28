@@ -1,42 +1,50 @@
-import fs from "node:fs";
-import path from "node:path";
 import Link from "next/link";
-import { site } from "@/content/site";
-import { gallery } from "@/content/gallery";
-import { commissions } from "@/content/commissions";
-import { characters } from "@/content/characters";
-import { process as processSeries } from "@/content/process";
+import {
+  getCharacters,
+  getCommissions,
+  getGallery,
+  getHome,
+  getLabels,
+  getProcess,
+  getSite,
+} from "@/lib/content";
+import { fill } from "@/lib/text";
 import Hero from "@/components/hero/Hero";
 
 // The homepage: identity, then the work, then process stages, a character,
 // credits, and contact. Everything here is SFW-only and only
-// files that actually exist render.
+// files that actually exist render (the content loader skips missing images).
+// The wording comes from the `text:` block of content/pages/home.yml.
 
 type HomePiece = { src: string; file: string; alt: string };
 
+// The file's own name, e.g. "my-piece.webp" from "/art/gallery/my-piece.webp".
+function fileName(image: string): string {
+  return image.split("/").pop() ?? image;
+}
+
 function collectWork(): HomePiece[] {
-  const featuredDir = path.join(process.cwd(), "public", "art", "featured");
-  const curated: HomePiece[] = site.featured
-    .filter((f) => !f.nsfw)
-    .filter((f) => fs.existsSync(path.join(featuredDir, f.file)))
+  const artworkAlt = fill(getLabels().accessibility.artworkAlt, {
+    artist: getSite().artistName,
+  });
+  const curated: HomePiece[] = getHome()
+    .featured.filter((f) => !f.nsfw)
     .map((f) => ({
-      src: `/art/featured/${f.file}`,
-      file: f.file,
-      alt: f.title ?? "Artwork by Aethy",
+      src: f.image,
+      file: fileName(f.image),
+      alt: f.title || artworkAlt,
     }));
 
   // When the curated strip is thin, backfill with the newest SFW gallery
   // pieces so the homepage always leads with as much work as exists.
   if (curated.length >= 6) return curated.slice(0, 9);
-  const galleryDir = path.join(process.cwd(), "public", "art", "gallery");
-  const fallback: HomePiece[] = gallery
+  // getGallery() is already sorted newest first.
+  const fallback: HomePiece[] = getGallery()
     .filter((p) => !p.nsfw)
-    .filter((p) => fs.existsSync(path.join(galleryDir, p.file)))
-    .sort((a, b) => (a.date < b.date ? 1 : -1))
     .map((p) => ({
-      src: `/art/gallery/${p.file}`,
-      file: p.file,
-      alt: p.title ?? "Artwork by Aethy",
+      src: p.image,
+      file: fileName(p.image),
+      alt: p.title || artworkAlt,
     }))
     .filter((p) => !curated.some((c) => c.file === p.file));
   return [...curated, ...fallback].slice(0, 9);
@@ -44,31 +52,26 @@ function collectWork(): HomePiece[] {
 
 // The first process series' stages, shown side by side.
 function collectPlates(): { src: string; name: string }[] {
-  const series = processSeries.find((s) => !s.nsfw);
+  const series = getProcess().find((s) => !s.nsfw);
   if (!series) return [];
-  return series.stages
-    .filter((s) => fs.existsSync(path.join(process.cwd(), "public", s.src)))
-    .slice(0, 5)
-    .map((s) => ({ src: `/${s.src}`, name: s.name }));
+  return series.stages.slice(0, 5).map((s) => ({ src: s.image, name: s.name }));
 }
 
 // The first SFW character with a viewable SFW image.
 function collectSpecimen() {
-  for (const c of characters) {
+  for (const c of getCharacters()) {
     if (c.nsfw) continue;
     const img =
-      c.images.find((i) => i.file === c.thumbnail && !i.nsfw) ??
+      c.images.find((i) => i.image === c.thumbnail && !i.nsfw) ??
       c.images.find((i) => !i.nsfw);
     if (!img) continue;
-    const p = path.join(process.cwd(), "public", "art", "characters", c.folder, img.file);
-    if (!fs.existsSync(p)) continue;
     return {
-      href: `/characters/${c.folder}/`,
-      src: `/art/characters/${c.folder}/${img.file}`,
+      href: `/characters/${c.slug}/`,
+      src: img.image,
       alt: img.label ? `${c.name}, ${img.label}` : c.name,
       name: c.name,
-      species: c.species && !c.species.startsWith("[EDIT") ? c.species : null,
-      lore: c.description.startsWith("[EDIT") ? null : c.description.split("\n\n")[0],
+      species: c.species || null,
+      lore: c.description.split("\n\n")[0] || null,
     };
   }
   return null;
@@ -92,14 +95,20 @@ export default function HomePage() {
   const work = collectWork();
   const plates = collectPlates();
   const specimen = collectSpecimen();
-  const open = commissions.commissionsOpen;
+  const site = getSite();
+  const t = getHome().text;
+  const open = getCommissions().commissionsOpen;
 
   return (
     <>
       <Hero />
 
-      <section className="container-page pt-16 sm:pt-20" aria-label="Selected work">
-        <SectionRow title="Selected work" href="/gallery/" linkText="All work" />
+      <section className="container-page pt-16 sm:pt-20" aria-label={t.selectedWork.title}>
+        <SectionRow
+          title={t.selectedWork.title}
+          href="/gallery/"
+          linkText={t.selectedWork.link}
+        />
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {work.length > 0
             ? work.map((piece, i) => (
@@ -122,7 +131,7 @@ export default function HomePage() {
                     <br />
                     <span className="normal-case tracking-normal">
                       drop images in /public/art/featured/ (or the gallery)
-                      and list them in content/site.ts / content/gallery.ts
+                      and list them in content/pages/home.yml / content/gallery/*.yml
                     </span>
                   </p>
                 </div>
@@ -131,12 +140,12 @@ export default function HomePage() {
       </section>
 
       {plates.length > 0 && (
-        <section className="container-page pt-24 sm:pt-32" aria-label="Process">
-          <SectionRow title="Process" href="/process/" linkText="See the breakdown" />
+        <section className="container-page pt-24 sm:pt-32" aria-label={t.process.title}>
+          <SectionRow title={t.process.title} href="/process/" linkText={t.process.link} />
           <Link
             href="/process/"
             className="group grid grid-cols-2 sm:grid-cols-5 gap-4 lg:gap-6"
-            aria-label="Open the process breakdowns"
+            aria-label={t.process.openLabel}
           >
             {plates.map((s, i) => (
               <span key={s.src} className="block">
@@ -144,7 +153,7 @@ export default function HomePage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={s.src}
-                    alt={`${s.name} stage`}
+                    alt={fill(t.process.stageAlt, { name: s.name })}
                     loading="lazy"
                     decoding="async"
                     className="trace-img w-full aspect-square object-cover object-[70%_30%]"
@@ -160,8 +169,12 @@ export default function HomePage() {
       )}
 
       {specimen && (
-        <section className="container-page pt-24 sm:pt-32" aria-label="Characters">
-          <SectionRow title="Characters" href="/characters/" linkText="All characters" />
+        <section className="container-page pt-24 sm:pt-32" aria-label={t.characters.title}>
+          <SectionRow
+            title={t.characters.title}
+            href="/characters/"
+            linkText={t.characters.link}
+          />
           <Link
             href={specimen.href}
             className="group grid md:grid-cols-[2fr_3fr] gap-8 lg:gap-14 items-center"
@@ -189,7 +202,7 @@ export default function HomePage() {
                 </span>
               )}
               <span className="draw-link inline-block text-sm text-muted group-hover:text-bone transition-colors mt-8">
-                Open the character page
+                {t.characters.open}
               </span>
             </span>
           </Link>
@@ -197,9 +210,9 @@ export default function HomePage() {
       )}
 
       {site.credits.length > 0 && (
-        <section className="container-page pt-24 sm:pt-32" aria-label="Selected credits">
+        <section className="container-page pt-24 sm:pt-32" aria-label={t.credits.title}>
           <h2 className="font-display text-2xl sm:text-3xl text-bone pb-4 border-b border-line">
-            Selected credits
+            {t.credits.title}
           </h2>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
             {site.credits.map((credit) => (
@@ -211,21 +224,21 @@ export default function HomePage() {
         </section>
       )}
 
-      <section className="container-page pt-24 sm:pt-32" aria-label="Contact">
+      <section className="container-page pt-24 sm:pt-32" aria-label={t.contact.label}>
         <div className="border-t border-line pt-10 sm:pt-14 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-6">
           <div>
             <p className="text-sm text-muted mb-3">
-              {open ? "Commissions are open." : "Commissions are closed. Inquiries are welcome."}
+              {open ? t.contact.open : t.contact.closed}
             </p>
             <a
-              href={`mailto:${site.email}?subject=${encodeURIComponent("Commission inquiry")}`}
+              href={`mailto:${site.email}?subject=${encodeURIComponent(t.contact.emailSubject)}`}
               className="draw-link font-display text-2xl sm:text-4xl text-bone"
             >
               {site.email}
             </a>
           </div>
           <Link href="/commissions/" className={sectionLink}>
-            {open ? "Tiers and terms" : "What I offer"}
+            {open ? t.contact.linkOpen : t.contact.linkClosed}
           </Link>
         </div>
       </section>

@@ -1,0 +1,72 @@
+# =============================================================================
+# COMMISSIONS PAGE — whether you're open, your tiers, prices and terms.
+# Any section you leave empty is hidden, so the page looks finished at every
+# stage of filling it in. Example images live in public/art/commissions/ .
+# =============================================================================
+
+# ⭐ THE SWITCH. true = commissions OPEN, false = CLOSED. No quotes.
+# The header, the homepage and this page all follow it.
+commissionsOpen: false
+
+# How people order. Shown at the top of the page while you're open.
+howToOrder: Email aethy@aethy.studio with references for the character(s) and a description of what you're after.
+
+# A single pricing-sheet graphic, if you use one. A path starting with /art/ .
+# Leave "" for none.
+pricingSheet: ""
+
+# Your tiers, in display order. Hidden while empty ( tiers: [] ).
+# To add one, replace "tiers: []" with a block like this (without the #):
+#
+# tiers:
+#   - name: Sketch
+#     description: What the client gets at this tier.
+#     priceFrom: 40          # the number only. Delete this line to quote per piece.
+#     currency: $
+#     priceNote: ""          # shown when there's no number, e.g. "quoted per piece"
+#     examples:
+#       - image: /art/commissions/commission-example-6.webp
+#         nsfw: false
+#
+# The example images already uploaded are
+# /art/commissions/commission-example-1.webp to commission-example-10.webp
+tiers: []
+
+# Things you're happy to draw, one per line. Hidden while empty.
+#   willDraw:
+#     - Anthro characters
+#     - Creature design
+willDraw: []
+
+# Your hard nos, one per line. Hidden while empty.
+wontDraw: []
+
+# Your terms, one short sentence per line. Each becomes a numbered point.
+# Hidden while empty.
+terms: []
+
+text:
+  title: Commissions
+  statusOpen: Currently open
+  statusClosed: Currently closed
+  # Shown at the top while closed, when the page has tiers/terms on it...
+  closedWithDetails: Commissions are currently closed. The details below are kept up to date so you can plan for the next opening; follow my socials for the announcement.
+  # ...and when it doesn't.
+  closedNoDetails: Commissions are currently closed. Follow my socials for the announcement when they reopen.
+  # The small word next to a price.
+  from: from
+  willDrawTitle: I will draw
+  wontDrawTitle: I will not draw
+  termsTitle: Terms
+  contactTitle: Contact
+  # Under "Contact", when you have tiers listed...
+  contactWithTiers: Include references and the tier you are after.
+  # ...and when you don't.
+  contactNoTiers: Send references and what you have in mind for a quote.
+  # The subject line the email button starts with.
+  emailSubject: Commission inquiry
+  # Image descriptions for screen readers. {tier} = the tier's name.
+  pricingSheetAlt: Commission pricing sheet
+  exampleAlt: "{tier} example"
+  seoTitle: Commissions
+  seoDescription: Commission tiers, prices, and terms for Aethy, freelance concept artist.

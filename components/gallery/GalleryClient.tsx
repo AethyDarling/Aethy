@@ -3,8 +3,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { seriesLabel, type GalleryPiece, type GallerySeries } from "@/content/gallery";
+import type { GalleryPiece, GallerySeries } from "@/lib/content/schema";
+import type { PageText } from "@/lib/content/defaults";
+import { fill } from "@/lib/text";
 import { useNsfw } from "@/components/NsfwContext";
+import { useSite } from "@/components/SiteContext";
 import Lightbox from "./Lightbox";
 import NsfwToggle from "@/components/NsfwToggle";
 
@@ -18,11 +21,21 @@ type Filter = { kind: "all" } | { kind: "tag"; value: string } | { kind: "series
 export default function GalleryClient({
   pieces,
   series,
+  text,
+  firstTag,
+  lastTag,
 }: {
   pieces: GalleryPiece[];
   series: GallerySeries[];
+  text: PageText["gallery"];
+  /** The tag listed first in the filter row ("" for none); set in content/pages/gallery.yml. */
+  firstTag: string;
+  /** The tag listed last in the filter row ("" for none). */
+  lastTag: string;
 }) {
   const { showNsfw } = useNsfw();
+  const { site, labels } = useSite();
+  const artworkAlt = fill(labels.accessibility.artworkAlt, { artist: site.artistName });
   const [filter, setFilter] = useState<Filter>({ kind: "all" });
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -44,15 +57,16 @@ export default function GalleryClient({
       if (!showNsfw && p.nsfw) continue;
       p.tags.forEach((x) => t.add(x));
     }
-    // Anatomy leads the row; it's the signature category; sketchbook closes it.
+    // firstTag leads the row (the signature category) and lastTag closes it;
+    // both are set in content/pages/gallery.yml. The rest go alphabetically.
     return Array.from(t).sort((a, b) => {
-      if (a === "anatomy") return -1;
-      if (b === "anatomy") return 1;
-      if (a === "sketchbook") return 1;
-      if (b === "sketchbook") return -1;
+      if (a === firstTag) return -1;
+      if (b === firstTag) return 1;
+      if (a === lastTag) return 1;
+      if (b === lastTag) return -1;
       return a.localeCompare(b);
     });
-  }, [pieces, showNsfw]);
+  }, [pieces, showNsfw, firstTag, lastTag]);
 
   // Only series that have at least one viewable piece appear as tabs.
   const visibleSeries = useMemo(
@@ -74,8 +88,8 @@ export default function GalleryClient({
               artwork slot, 1600×2000
               <br />
               <span className="normal-case tracking-normal">
-                drop images in /public/art/gallery/ and add entries to
-                content/gallery.ts
+                drop images in /public/art/gallery/ and add a .yml file per
+                piece in content/gallery/
               </span>
             </p>
           </div>
@@ -95,16 +109,18 @@ export default function GalleryClient({
     <>
       {/* Filter rows; plain tracked-caps text, underline marks the active one. */}
       <div className="mb-12 space-y-4">
-        <div className="flex flex-wrap items-center gap-x-7 gap-y-3" role="toolbar" aria-label="Filter by category">
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-3" role="toolbar" aria-label={text.accessibility.filterByCategory}>
           <button
             onClick={() => setFilter({ kind: "all" })}
             aria-pressed={filter.kind === "all"}
             className={tabClass(filter.kind === "all")}
           >
-            All
+            {text.all}
           </button>
           {tags.map((tag) => {
             const active = filter.kind === "tag" && filter.value === tag;
+            // Tags are written lowercase and capitalised by CSS; "wip" is an
+            // abbreviation, so it alone is shown in full capitals.
             return (
               <button
                 key={tag}
@@ -119,8 +135,8 @@ export default function GalleryClient({
           <span className="ml-auto"><NsfwToggle show={hasAdult} /></span>
         </div>
         {visibleSeries.length > 0 && (
-          <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3" role="toolbar" aria-label="Filter by series">
-            <span className="text-sm text-muted/70">Series</span>
+          <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3" role="toolbar" aria-label={text.accessibility.filterBySeries}>
+            <span className="text-sm text-muted/70">{text.series}</span>
             {visibleSeries.map((s) => {
               const active = filter.kind === "series" && filter.value === s.id;
               return (
@@ -130,7 +146,7 @@ export default function GalleryClient({
                   aria-pressed={active}
                   className={tabClass(active)}
                 >
-                  {seriesLabel(s)}
+                  {s.label}
                 </button>
               );
             })}
@@ -146,7 +162,7 @@ export default function GalleryClient({
             href={`/series/${activeSeries.id}/`}
             className="draw-link inline-block text-sm text-muted hover:text-bone mt-4"
           >
-            Open the series page</Link>
+            {text.openSeries}</Link>
         </div>
       )}
 
@@ -156,7 +172,7 @@ export default function GalleryClient({
           {visible.map((p, i) => (
             <motion.figure
               layout
-              key={p.file}
+              key={p.slug}
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
@@ -166,20 +182,20 @@ export default function GalleryClient({
               <button
                 onClick={() => setLightboxIndex(i)}
                 className="block w-full text-left group"
-                aria-label="Open artwork"
+                aria-label={labels.accessibility.openArtwork}
               >
                 <span className="trace relative block border border-line">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/art/gallery/${p.file}`}
-                    alt={p.title ?? "Artwork by Aethy"}
+                    src={p.image}
+                    alt={p.title || artworkAlt}
                     loading="lazy"
                     decoding="async"
                     className="trace-img w-full block"
                   />
                   {p.nsfw && (
                     <span className="absolute top-2 right-2 font-sans text-[0.6rem] uppercase tracking-[0.08em] bg-ink text-mint border border-mint px-1.5 py-0.5">
-                      18+
+                      {labels.ageGate.badge}
                     </span>
                   )}
                 </span>
@@ -199,7 +215,7 @@ export default function GalleryClient({
 
       {visible.length === 0 && (
         <p className="text-muted text-sm py-16 text-center">
-          Nothing in this category yet.
+          {text.empty}
         </p>
       )}
 
@@ -208,6 +224,7 @@ export default function GalleryClient({
         index={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onNavigate={setLightboxIndex}
+        text={text}
       />
     </>
   );

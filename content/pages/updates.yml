@@ -1,0 +1,15 @@
+# =============================================================================
+# UPDATES PAGE — news and life updates, newest first.
+# Each update is one file in content/updates/ .
+# The page (and its menu link) stays hidden until there is at least one update.
+# =============================================================================
+
+text:
+  title: Updates
+  # Shown under the title. "" for none.
+  intro: ""
+  empty: No updates yet.
+  play: Play video
+  open: Open video
+  seoTitle: Updates
+  seoDescription: News and updates from Aethy.

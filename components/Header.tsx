@@ -3,20 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { commissions } from "@/content/commissions";
+import { useSite } from "@/components/SiteContext";
 
-const nav = [
-  { href: "/gallery/", label: "Work" },
-  { href: "/process/", label: "Process" },
-  { href: "/characters/", label: "Characters" },
-  { href: "/commissions/", label: "Commissions" },
-  { href: "/about/", label: "About" },
-];
+// The menu entries, their order and their labels come from content/labels.yml.
 
 export default function Header() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const open = commissions.commissionsOpen;
+  const { site, labels, nav, commissionsOpen: open } = useSite();
+  const status = open ? labels.header.commissionsOpen : labels.header.commissionsClosed;
+  // A long menu needs more room: it stays behind the menu button until the
+  // screen is wide enough to show every entry on one line.
+  const long = nav.length > 6;
 
   return (
     <header className="sticky top-0 z-50 bg-ink border-b border-line">
@@ -26,17 +24,20 @@ export default function Header() {
           className="font-display text-xl tracking-[0.2em] text-bone shrink-0"
           onClick={() => setMenuOpen(false)}
         >
-          AETHY
+          {site.logoText}
         </Link>
 
         <Link
           href="/commissions/"
-          className="hidden lg:inline-block text-sm text-muted hover:text-bone transition-colors"
+          className={`hidden ${long ? "xl:inline-block" : "lg:inline-block"} text-sm text-muted hover:text-bone transition-colors`}
         >
-          {open ? "Commissions open" : "Commissions closed"}
+          {status}
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8 ml-auto" aria-label="Main">
+        <nav
+          className={`hidden ${long ? "lg:flex gap-6 xl:gap-8" : "md:flex gap-8"} items-center ml-auto`}
+          aria-label="Main"
+        >
           {nav.map((item) => {
             const active = pathname?.startsWith(item.href.replace(/\/$/, ""));
             return (
@@ -53,11 +54,11 @@ export default function Header() {
           })}
         </nav>
 
-        <div className="md:hidden ml-auto flex items-center gap-4">
+        <div className={`${long ? "lg:hidden" : "md:hidden"} ml-auto flex items-center gap-4`}>
           <button
             className="text-muted hover:text-bone p-1"
             aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? labels.accessibility.closeMenu : labels.accessibility.openMenu}
             onClick={() => setMenuOpen((v) => !v)}
           >
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
@@ -73,7 +74,7 @@ export default function Header() {
 
       {menuOpen && (
         <nav
-          className="md:hidden border-t border-line bg-ink px-6 py-6 flex flex-col gap-5"
+          className={`${long ? "lg:hidden" : "md:hidden"} border-t border-line bg-ink px-6 py-6 flex flex-col gap-5`}
           aria-label="Main mobile"
         >
           {nav.map((item) => (
@@ -91,7 +92,7 @@ export default function Header() {
             onClick={() => setMenuOpen(false)}
             className="text-sm text-muted"
           >
-            {open ? "Commissions open" : "Commissions closed"}
+            {status}
           </Link>
         </nav>
       )}

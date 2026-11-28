@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
-import { characters } from "@/content/characters";
+import { getCharacters, getCharactersPage } from "@/lib/content";
 import SectionHeading from "@/components/SectionHeading";
 import CharacterIndex from "@/components/characters/CharacterIndex";
 
-export const metadata: Metadata = {
-  title: "Characters",
-  description: "Aethy's characters, reference sheets, anatomy, and lore.",
-};
+export function generateMetadata(): Metadata {
+  const { text } = getCharactersPage();
+  return {
+    title: text.seoTitle,
+    description: text.seoDescription,
+  };
+}
 
 export default function CharactersPage() {
+  const { text } = getCharactersPage();
   return (
     <div className="container-page pt-16 sm:pt-24">
-      <SectionHeading title="Characters" />
-      <CharacterIndex characters={characters} />
+      <SectionHeading title={text.title} />
+      <CharacterIndex characters={getCharacters()} text={text} />
     </div>
   );
 }

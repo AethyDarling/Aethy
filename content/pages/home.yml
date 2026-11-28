@@ -1,0 +1,64 @@
+# =============================================================================
+# HOME PAGE — the featured strip and the homepage wording.
+# The big hero drawing comes from the files in public/art/hero/ (see the
+# _README.md in that folder). Its animation settings are in content/theme.yml.
+# =============================================================================
+
+# The "Selected work" strip: 3 to 6 of your best pieces, in display order.
+# Each image is a path starting with /art/ (the file lives in public/art/).
+# Keep this strip all-ages: anything marked nsfw: true is never shown here.
+# If you list fewer than 6, the newest gallery pieces fill the gaps.
+featured:
+  - image: /art/featured/crowned-figure-flats.webp
+    nsfw: false
+  - image: /art/featured/kneeling-reach.webp
+    nsfw: false
+  - image: /art/featured/porcelain-bust.webp
+    nsfw: false
+  - image: /art/featured/crowned-figure-construction.webp
+    nsfw: false
+  - image: /art/featured/amber-torso-study.webp
+    nsfw: false
+  - image: /art/featured/leaping-figure.webp
+    nsfw: false
+
+# The wording on the page.
+text:
+  hero:
+    # The button under your name. It opens an email to you.
+    contactButton: Contact
+    # The subject line that email starts with.
+    emailSubject: Project inquiry
+    # Describes the hero drawing for screen readers. {artist} = your name.
+    imageAlt: Figure study by {artist}
+    # Read aloud by screen readers instead, when the hero drawing is an
+    # animated line drawing (hero.svg) that draws itself in.
+    drawOnLabel: Figure study by {artist}, drawing itself in
+    # The same, when the hero is the set of construction-stage pictures.
+    stagesLabel: Figure study by {artist}, built up construction stage by construction stage
+  selectedWork:
+    title: Selected work
+    link: All work
+  process:
+    title: Process
+    link: See the breakdown
+    # Describes each picture in the strip for screen readers.
+    # {name} = the stage's name, e.g. "Gesture stage".
+    stageAlt: "{name} stage"
+    # What screen readers say for the strip, which links to the Process page.
+    openLabel: Open the process breakdowns
+  characters:
+    title: Characters
+    link: All characters
+    open: Open the character page
+  credits:
+    title: Selected credits
+  contact:
+    # The name screen readers give this section. It isn't shown on the page.
+    label: Contact
+    # Which of these two shows follows the switch in content/pages/commissions.yml.
+    open: Commissions are open.
+    closed: Commissions are closed. Inquiries are welcome.
+    emailSubject: Commission inquiry
+    linkOpen: Tiers and terms
+    linkClosed: What I offer

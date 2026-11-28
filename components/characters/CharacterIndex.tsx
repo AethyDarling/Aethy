@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import type { Character } from "@/content/characters";
+import type { Character } from "@/lib/content/schema";
+import type { PageText } from "@/lib/content/defaults";
 import { useNsfw } from "@/components/NsfwContext";
+import { useSite } from "@/components/SiteContext";
 import Reveal from "@/components/Reveal";
 import NsfwToggle from "@/components/NsfwToggle";
 
@@ -12,8 +14,10 @@ export default function CharacterIndex({
   characters,
 }: {
   characters: Character[];
+  text: PageText["characters"];
 }) {
   const { showNsfw } = useNsfw();
+  const { labels } = useSite();
   const visible = characters.filter((c) => showNsfw || !c.nsfw);
   const hasAdult = characters.some((c) => c.nsfw || c.images.some((i) => i.nsfw));
 
@@ -24,8 +28,8 @@ export default function CharacterIndex({
           no characters to show
           <br />
           <span className="normal-case tracking-normal">
-            add folders in /public/art/characters/ and entries in
-            content/characters.ts
+            add images in /public/art/characters/ and one file per character
+            in content/characters/
           </span>
         </p>
       </div>
@@ -42,16 +46,16 @@ export default function CharacterIndex({
         // Thumbnail must itself be SFW-safe: if the chosen thumbnail image
         // is flagged nsfw and the gate is off, fall back to any SFW image.
         const thumbEntry =
-          c.images.find((img) => img.file === c.thumbnail && (showNsfw || !img.nsfw)) ??
+          c.images.find((img) => img.image === c.thumbnail && (showNsfw || !img.nsfw)) ??
           c.images.find((img) => showNsfw || !img.nsfw);
         return (
-          <Reveal key={c.folder} delay={i * 0.06}>
-            <Link href={`/characters/${c.folder}/`} className="group block">
+          <Reveal key={c.slug} delay={i * 0.06}>
+            <Link href={`/characters/${c.slug}/`} className="group block">
               <span className="trace relative block border border-line">
                 {thumbEntry ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
-                    src={`/art/characters/${c.folder}/${thumbEntry.file}`}
+                    src={thumbEntry.image}
                     alt={thumbEntry.label ? `${c.name}, ${thumbEntry.label}` : c.name}
                     loading="lazy"
                     decoding="async"
@@ -68,11 +72,11 @@ export default function CharacterIndex({
                   {c.name}
                   {c.nsfw && (
                     <span className="ml-2 align-middle font-sans text-[0.55rem] uppercase text-mint border border-mint px-1">
-                      18+
+                      {labels.ageGate.badge}
                     </span>
                   )}
                 </span>
-                {c.species && !c.species.startsWith("[EDIT") && (
+                {c.species && (
                   <span className="text-sm text-muted">
                     {c.species}
                   </span>

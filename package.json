@@ -2,7 +2,7 @@
   "name": "aethy-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "Portfolio site for Aethy — freelance concept artist. Static Next.js export, deployed on Cloudflare Pages.",
+  "description": "Portfolio site for Aethy — freelance concept artist. Static Next.js export, deployed on Cloudflare.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,9 +12,12 @@
   },
   "dependencies": {
     "framer-motion": "^12.4.7",
+    "marked": "^15.0.12",
     "next": "^15.3.2",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "yaml": "^2.9.1",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",

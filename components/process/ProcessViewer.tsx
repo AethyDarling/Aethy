@@ -2,17 +2,27 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import type { ProcessSeries } from "@/content/process";
+import type { ProcessSeries } from "@/lib/content/schema";
+import type { PageText } from "@/lib/content/defaults";
+import { fill } from "@/lib/text";
 import { useNsfw } from "@/components/NsfwContext";
 
 // A process series as an interactive build-up: step through the stages,
 // or press play and watch the drawing assemble itself gesture-first.
 // All stage images are mounted (stacked, opacity-switched) so stepping is
 // instant and the autoplay never stutters on a cold fetch.
+// `autoplayMs` (how long each stage stays up while playing) is set in
+// content/pages/process.yml.
 
-const AUTOPLAY_MS = 1400;
-
-export default function ProcessViewer({ series }: { series: ProcessSeries }) {
+export default function ProcessViewer({
+  series,
+  text,
+  autoplayMs,
+}: {
+  series: ProcessSeries;
+  text: PageText["process"];
+  autoplayMs: number;
+}) {
   const { showNsfw } = useNsfw();
   const reduced = useReducedMotion() ?? false;
   const [i, setI] = useState(0);
@@ -36,9 +46,9 @@ export default function ProcessViewer({ series }: { series: ProcessSeries }) {
       setPlaying(false);
       return;
     }
-    const t = setTimeout(() => setI((v) => Math.min(last, v + 1)), AUTOPLAY_MS);
+    const t = setTimeout(() => setI((v) => Math.min(last, v + 1)), autoplayMs);
     return () => clearTimeout(t);
-  }, [playing, i, last]);
+  }, [playing, i, last, autoplayMs]);
 
   // Arrow keys when the viewer has focus.
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -62,10 +72,8 @@ export default function ProcessViewer({ series }: { series: ProcessSeries }) {
   if (series.nsfw && !showNsfw) {
     return (
       <div className="border border-line p-10 text-center">
-        <p className="text-sm text-mint mb-4">18+ series</p>
-        <p className="text-muted text-sm">
-          Turn on the 18+ toggle in the header to view this breakdown.
-        </p>
+        <p className="text-sm text-mint mb-4">{text.lockedTitle}</p>
+        <p className="text-muted text-sm">{text.lockedBody}</p>
       </div>
     );
   }
@@ -76,7 +84,9 @@ export default function ProcessViewer({ series }: { series: ProcessSeries }) {
     <section aria-labelledby={`${series.id}-title`} className="mb-28 sm:mb-36">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <p className="text-sm text-muted mb-3">{stages.length} stages</p>
+          <p className="text-sm text-muted mb-3">
+            {fill(text.stageCount, { n: stages.length })}
+          </p>
           <h2
             id={`${series.id}-title`}
             className="font-display text-3xl sm:text-4xl text-bone"
@@ -87,9 +97,9 @@ export default function ProcessViewer({ series }: { series: ProcessSeries }) {
         <button
           onClick={() => (playing ? setPlaying(false) : play())}
           className="text-sm border border-bone text-bone px-5 py-2.5 hover:bg-bone hover:text-ink transition-colors"
-          aria-label={playing ? "Pause the build-up" : "Play the build-up"}
+          aria-label={playing ? text.accessibility.pauseLabel : text.accessibility.playLabel}
         >
-          {playing ? "Pause" : i >= last ? "Replay" : "Play"}
+          {playing ? text.pause : i >= last ? text.replay : text.play}
         </button>
       </div>
 
@@ -103,7 +113,12 @@ export default function ProcessViewer({ series }: { series: ProcessSeries }) {
         ref={frameRef}
         tabIndex={0}
         role="group"
-        aria-label={`${series.title}, stage ${i + 1} of ${stages.length}, ${current.name}`}
+        aria-label={fill(text.accessibility.stageLabel, {
+          title: series.title,
+          n: i + 1,
+          total: stages.length,
+          name: current.name,
+        })}
         onKeyDown={onKeyDown}
         className="relative border border-line bg-surface focus:outline-none focus-visible:border-mint"
       >
@@ -111,9 +126,9 @@ export default function ProcessViewer({ series }: { series: ProcessSeries }) {
         <div className="relative w-full aspect-[4/3] sm:aspect-[16/10]">
           {stages.map((s, idx) => (
             <motion.img
-              key={s.src}
-              src={`/${s.src}`}
-              alt={`${series.title}, ${s.name} stage`}
+              key={s.image}
+              src={s.image}
+              alt={fill(text.accessibility.stageAlt, { title: series.title, name: s.name })}
               draggable={false}
               className="absolute inset-0 w-full h-full object-contain select-none"
               initial={false}
@@ -156,7 +171,7 @@ export default function ProcessViewer({ series }: { series: ProcessSeries }) {
       {/* Stage rail; click any stage to jump straight to it. */}
       <ol className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-3">
         {stages.map((s, idx) => (
-          <li key={s.src}>
+          <li key={s.image}>
             <button
               onClick={() => {
                 setPlaying(false);
@@ -171,7 +186,7 @@ export default function ProcessViewer({ series }: { series: ProcessSeries }) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`/${s.src}`}
+                src={s.image}
                 alt=""
                 loading="lazy"
                 decoding="async"

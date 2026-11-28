@@ -1,0 +1,25 @@
+# =============================================================================
+# VIDEOS PAGE — stream recordings and videos.
+# Each video is one small file in content/videos/ : paste a YouTube or Twitch
+# link and the site turns it into a player.
+# The page (and its menu link) stays hidden until there is at least one video.
+# =============================================================================
+
+# Your channels. Shown as links at the top of the page. Leave "" to hide one.
+youtubeUrl: https://www.youtube.com/channel/UC3rbBH5DbFhpSPXSI9cqwzA
+twitchUrl: ""
+
+text:
+  title: Videos
+  # Shown under the title. "" for none.
+  intro: ""
+  # The two sections. A section with nothing in it is hidden.
+  streamsTitle: Streams
+  videosTitle: Videos
+  youtubeLink: YouTube channel
+  twitchLink: Twitch channel
+  play: Play video
+  open: Open video
+  empty: No videos yet.
+  seoTitle: Videos
+  seoDescription: Stream recordings and videos by Aethy.
