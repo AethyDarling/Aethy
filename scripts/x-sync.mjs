@@ -11,10 +11,11 @@
 // Rules this file must never break:
 //   * X charges per post it hands over, so a normal run asks only for posts
 //     newer than the newest one already on the site (one request, usually
-//     an empty answer). Once per UTC day the latest X_MAX_POSTS posts are
-//     read again in full, so posts deleted or edited on X leave the site
-//     within 24 hours, as X's developer rules require. After that daily
-//     check the site lists only posts X has just confirmed still exist.
+//     an empty answer). Twice per UTC day the latest X_MAX_POSTS posts are
+//     read again in full -- at the first run of the day and again in the
+//     hour after 12:00 UTC -- so posts deleted or edited on X leave the
+//     site well within 24 hours, as X's developer rules require. After a
+//     full check the site lists only posts X has just confirmed still exist.
 //   * A post's text is stored as written. The only changes are the ones X
 //     itself makes when showing a post: t.co short links become the links
 //     they stand for, the trailing t.co link that only points at the post's
@@ -22,7 +23,8 @@
 //     undone. Dates are kept. Every post keeps its link back to X.
 //   * The output is deterministic: stable key order, stable sorting, and no
 //     run timestamps except `checkedOn` (the UTC date of the last full
-//     check, which changes at most once a day). An unchanged X gives a
+//     check, which changes at most once a day; the midday check leaves it
+//     as it is). An unchanged X gives a
 //     byte-identical file, so the workflow has nothing to commit and the
 //     site is not rebuilt.
 //   * Nothing in the repo is touched until every X request succeeded. On
@@ -44,14 +46,15 @@
 //                    (default 20, at most 100; X hands over at least 5)
 //   X_ONLY_MEDIA     "1" (default) keeps only posts with a photo, video or
 //                    GIF; "0" keeps text-only posts too
-//   X_FORCE_FULL     "1"/"true" does the daily full check now
+//   X_FORCE_FULL     "1"/"true" does a full check now
 //   X_ALLOW_EMPTY    "1" lets a zero-post answer wipe an existing list
 //   X_API_BASE       default https://api.x.com (tests point this at a local
 //                    mock)
 //   X_SHARP_DIR      folder holding node_modules/sharp, if sharp is
 //                    installed outside the repo
 //   X_SYNC_ROOT      repo root override (tests)
-//   X_SYNC_TODAY     "YYYY-MM-DD" override for today's UTC date (tests)
+//   X_SYNC_NOW       override for the current time, e.g. "2026-11-28" or
+//                    "2026-11-28T12:17:00Z" (tests)
 
 import fs from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -92,6 +95,13 @@ const IMAGE_TIMEOUT_MS = 60_000;
 const MAX_SERVER_RETRIES = 3; // 5xx and network errors
 const MAX_RATE_LIMIT_RETRIES = 5; // 429
 const MAX_RATE_LIMIT_WAIT_S = 120;
+
+// The second full check of the day happens in this UTC hour (the workflow
+// runs at minutes 17 and 47, so it gets two chances). It needs no memory of
+// its own: X charges for the same post only once per UTC day, so reading
+// the same posts again costs nothing extra, and an unchanged answer leaves
+// the file byte-identical.
+const MIDDAY_CHECK_HOUR = 12;
 
 const IMAGE_MAX_SIDE = 1600;
 const WEBP_QUALITY = 82;
@@ -767,6 +777,8 @@ function readConfig() {
   const root = path.resolve(env("X_SYNC_ROOT") || path.join(scriptDir, ".."));
   const rawName = env("X_USERNAME") || env("X_USERNAME_SECRET");
   const wantedPosts = /^\d+$/.test(env("X_MAX_POSTS")) ? Number(env("X_MAX_POSTS")) : DEFAULT_MAX_POSTS;
+  const pinned = env("X_SYNC_NOW") ? new Date(env("X_SYNC_NOW")) : null;
+  const now = pinned && !Number.isNaN(pinned.getTime()) ? pinned : new Date();
   const config = {
     root,
     dataFile: path.join(root, "content", "x", "posts.json"),
@@ -779,7 +791,8 @@ function readConfig() {
     onlyMedia: env("X_ONLY_MEDIA") === "" ? true : envFlag("X_ONLY_MEDIA"),
     forceFull: envFlag("X_FORCE_FULL"),
     allowEmpty: envFlag("X_ALLOW_EMPTY"),
-    today: DAY.test(env("X_SYNC_TODAY")) ? env("X_SYNC_TODAY") : new Date().toISOString().slice(0, 10),
+    today: now.toISOString().slice(0, 10),
+    hour: now.getUTCHours(),
   };
   if (wantedPosts > API_MAX_RESULTS) warn(`X_MAX_POSTS is limited to ${API_MAX_RESULTS}; using ${API_MAX_RESULTS}.`);
   remember(env("X_BEARER_TOKEN"));
@@ -815,9 +828,12 @@ export async function main() {
   const earlierById = new Map(earlier.map((post) => [post.id, post]));
 
   // 2. Everything from X first. Nothing is written until this is done.
-  //    Full check: the latest posts, once per UTC day (or when forced, or
-  //    when there is nothing to build on). Otherwise: only what is new.
-  const full = config.forceFull || !known || previous.checkedOn !== config.today;
+  //    Full check: the latest posts, at the first run of each UTC day and
+  //    again around midday (or when forced, or when there is nothing to
+  //    build on). Otherwise: only what is new.
+  const firstToday = !known || previous.checkedOn !== config.today;
+  const midday = !firstToday && config.hour === MIDDAY_CHECK_HOUR;
+  const full = config.forceFull || firstToday || midday;
   let window = {};
   if (!full) {
     const newest = earlier.map((post) => post.id).sort(compareIds).at(-1);
@@ -893,7 +909,7 @@ export async function main() {
     const added = entries.filter((entry) => !earlierById.has(entry.id)).length;
     const gone = earlier.filter((post) => !entries.some((entry) => entry.id === post.id)).length;
     say(
-      `X sync done (${full ? "full daily check" : "quick check for new posts"}): X handed over ${answer.posts.length} posts. ` +
+      `X sync done (${!full ? "quick check for new posts" : midday && !config.forceFull ? "full midday check" : "full daily check"}): X handed over ${answer.posts.length} posts. ` +
         `On the site: ${entries.length} posts (${added} new, ${gone} removed). ` +
         `Pictures: ${stats.downloaded} downloaded${sharp ? " and converted to WebP" : ""}, ${stats.reused} already here, ` +
         `${removed} removed${stats.failed ? `, ${stats.failed} could not be fetched` : ""}` +

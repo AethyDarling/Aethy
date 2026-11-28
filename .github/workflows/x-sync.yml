@@ -11,10 +11,11 @@
 # sync works again.
 #
 # X charges a small amount per post it hands over. To keep that low, a normal
-# run only asks for posts newer than the newest one already on the site. Once
-# per UTC day the script reads the latest posts again in full, so posts that
-# were deleted or edited on X leave the site within 24 hours (X's developer
-# rules require that). That daily check also updates the date `checkedOn` in
+# run only asks for posts newer than the newest one already on the site.
+# Twice per UTC day (first run of the day, and again in the hour after 12:00)
+# the script reads the latest posts again in full, so posts that were deleted
+# or edited on X leave the site within 24 hours (X's developer rules require
+# that). The first check of the day also updates the date `checkedOn` in
 # posts.json, so expect one small "Sync X posts" commit per day.
 #
 # Setup guide for the site owner: docs/x-setup.md
