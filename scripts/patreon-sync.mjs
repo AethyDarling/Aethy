@@ -965,6 +965,14 @@ export async function main() {
     .map((item) => buildDraft(item, now))
     .filter(Boolean)
     .sort(newestFirst);
+  // Says how many posts Patreon handed over before any are left out, so an
+  // empty result can be told apart from "everything was a draft".
+  say(
+    `Patreon sent ${items.length} post${items.length === 1 ? "" : "s"}` +
+      (items.length > drafts.length
+        ? `; ${items.length - drafts.length} left out (drafts, scheduled for later, or unreadable).`
+        : "."),
+  );
 
   const previous = await readPrevious(config);
   if (drafts.length === 0 && previous.byId.size > 0 && !config.allowEmpty) {
