@@ -1134,6 +1134,13 @@ content:
               - name: contactNoTiers
                 label: Line under Contact when you have no tiers listed
                 type: string
+              - name: discordLine
+                label: Discord line under the email button
+                type: string
+                description: "{discord} is replaced with your Discord username."
+              - name: discordServerLink
+                label: Link to your Discord server
+                type: string
               - name: emailSubject
                 label: Subject line of the email button
                 type: string
@@ -1264,6 +1271,14 @@ content:
             type: string
             required: true
             description: Your public contact email. Every email button on the site uses it.
+          - name: discordName
+            label: Discord username
+            type: string
+            description: Shown on the Commissions page for quotes. Leave empty for none.
+          - name: discordServer
+            label: Discord server invite
+            type: string
+            description: The full invite link, shown on the Commissions page. Leave empty for none. The footer and about page use the entry under Links.
           - name: siteUrl
             label: Site address
             type: string

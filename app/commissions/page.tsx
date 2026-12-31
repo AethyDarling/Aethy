@@ -160,6 +160,23 @@ export default function CommissionsPage() {
           >
             {site.email}
           </a>
+          {site.discordName && (
+            <p className="text-bone text-sm mt-8">
+              {fill(t.discordLine, { discord: site.discordName })}
+            </p>
+          )}
+          {site.discordServer && (
+            <p className={site.discordName ? "mt-3" : "mt-8"}>
+              <a
+                href={site.discordServer}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="draw-link text-sm text-muted hover:text-bone transition-colors"
+              >
+                {t.discordServerLink}
+              </a>
+            </p>
+          )}
         </div>
       </Reveal>
     </div>
