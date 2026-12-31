@@ -32,8 +32,9 @@ roles:
   - Anatomy
   - Realism
 
-# Your public contact email. Every "email me" button on the site uses it.
-email: aethy@aethy.studio
+# Your public contact email. "" hides it everywhere, and the contact buttons
+# open your Discord server instead.
+email: ""
 
 # Your Discord username, shown on the Commissions page for quotes. Leave "" for none.
 discordName: AethyGoob
@@ -66,5 +67,3 @@ socials:
     url: https://www.youtube.com/channel/UC3rbBH5DbFhpSPXSI9cqwzA
   - label: Discord server
     url: https://discord.gg/aethy
-  - label: Email
-    url: mailto:aethy@aethy.studio

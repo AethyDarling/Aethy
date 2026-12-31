@@ -13,12 +13,14 @@ export default function Footer() {
               {site.logoText}
             </p>
             <p className="text-sm text-muted mt-3">{site.roles.join(" · ")}</p>
-            <a
-              href={`mailto:${site.email}`}
-              className="draw-link inline-block text-sm text-bone mt-6"
-            >
-              {site.email}
-            </a>
+            {site.email && (
+              <a
+                href={`mailto:${site.email}`}
+                className="draw-link inline-block text-sm text-bone mt-6"
+              >
+                {site.email}
+              </a>
+            )}
           </div>
           <nav
             aria-label={labels.accessibility.socialLinks}

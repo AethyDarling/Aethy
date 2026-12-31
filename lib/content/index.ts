@@ -533,6 +533,7 @@ export function getSiteContext() {
       logoText: site.logoText,
       browserTitle: site.browserTitle,
       email: site.email,
+      discordServer: site.discordServer,
       roles: site.roles,
     },
     theme: getTheme(),

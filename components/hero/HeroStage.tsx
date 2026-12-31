@@ -12,6 +12,7 @@ import {
 import type { PageText } from "@/lib/content/defaults";
 import { fill } from "@/lib/text";
 import { useSite } from "@/components/SiteContext";
+import { contactLink } from "@/lib/contact";
 import MagneticButton from "@/components/MagneticButton";
 import DrawOnSvg from "./DrawOnSvg";
 import StagedReveal from "./StagedReveal";
@@ -48,6 +49,7 @@ export default function HeroStage({
   const reduced = useReducedMotion() ?? false;
   const { site, theme, labels, commissionsOpen } = useSite();
   const cfg = theme.hero;
+  const contact = contactLink(site, text.emailSubject, text.contactButton);
   // Only the animatable forms use the draw-on timing budget; a static
   // centerpiece reveals quickly alongside the text.
   const hasArt = Boolean(svgMarkup) || stages.length > 0;
@@ -140,12 +142,16 @@ export default function HeroStage({
             {site.roles.join(" · ")}
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 justify-center lg:justify-start">
-            <MagneticButton
-              href={`mailto:${site.email}?subject=${encodeURIComponent(text.emailSubject)}`}
-              variant="outline"
-            >
-              {text.contactButton}
-            </MagneticButton>
+            {contact && (
+              <MagneticButton
+                href={contact.href}
+                target={contact.target}
+                rel={contact.rel}
+                variant="outline"
+              >
+                {text.contactButton}
+              </MagneticButton>
+            )}
             <Link href="/commissions/" className="draw-link text-sm text-muted hover:text-bone">
               {commissionsOpen ? labels.header.commissionsOpen : labels.header.commissionsClosed}
             </Link>

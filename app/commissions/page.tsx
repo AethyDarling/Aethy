@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getCommissions, getSite } from "@/lib/content";
+import { contactLink } from "@/lib/contact";
 import { fill } from "@/lib/text";
 import SectionHeading from "@/components/SectionHeading";
 import Reveal from "@/components/Reveal";
@@ -15,9 +16,7 @@ export default function CommissionsPage() {
   const site = getSite();
   const t = c.text;
   const open = c.commissionsOpen;
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(
-    t.emailSubject
-  )}`;
+  const contact = contactLink(site, t.emailSubject, t.discordServerLink);
   // Sections the artist hasn't written yet stay off the page entirely,
   // so it reads as finished at every stage of being filled in.
   const hasDetails =
@@ -154,18 +153,23 @@ export default function CommissionsPage() {
               ? t.contactWithTiers
               : t.contactNoTiers}
           </p>
-          <a
-            href={mailto}
-            className="inline-block border border-bone bg-bone text-ink font-sans text-xs uppercase tracking-[0.08em] px-10 py-4 hover:bg-transparent hover:text-bone transition-colors"
-          >
-            {site.email}
-          </a>
+          {contact && (
+            <a
+              href={contact.href}
+              target={contact.target}
+              rel={contact.rel}
+              className="inline-block border border-bone bg-bone text-ink font-sans text-xs uppercase tracking-[0.08em] px-10 py-4 hover:bg-transparent hover:text-bone transition-colors"
+            >
+              {contact.label}
+            </a>
+          )}
           {site.discordName && (
             <p className="text-bone text-sm mt-8">
               {fill(t.discordLine, { discord: site.discordName })}
             </p>
           )}
-          {site.discordServer && (
+          {/* With no email, the main button is already the server link. */}
+          {site.email && site.discordServer && (
             <p className={site.discordName ? "mt-3" : "mt-8"}>
               <a
                 href={site.discordServer}

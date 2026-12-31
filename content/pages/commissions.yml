@@ -9,7 +9,7 @@
 commissionsOpen: true
 
 # How people order. Shown at the top of the page while you're open.
-howToOrder: Message AethyGoob on Discord or email aethy@aethy.studio with references for the character(s) and a description of what you're after.
+howToOrder: Message AethyGoob on Discord with references for the character(s) and a description of what you're after.
 
 # A single pricing-sheet graphic, if you use one. A path starting with /art/ .
 # Leave "" for none.
@@ -63,10 +63,10 @@ text:
   contactWithTiers: Include references and the tier you are after.
   # ...and when you don't.
   contactNoTiers: Send references and what you have in mind for a quote.
-  # Under the email button. {discord} = your Discord username from content/site.yml.
-  discordLine: Or message {discord} on Discord.
+  # Next to the contact button. {discord} = your Discord username from content/site.yml.
+  discordLine: Message {discord} on Discord.
   discordServerLink: Join the Discord server
-  # The subject line the email button starts with.
+  # The subject line the email button starts with (only used if site.yml has an email).
   emailSubject: Commission inquiry
   # Image descriptions for screen readers. {tier} = the tier's name.
   pricingSheetAlt: Commission pricing sheet

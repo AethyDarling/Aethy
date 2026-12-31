@@ -81,7 +81,7 @@ export const defaultPageText = {
     "contactTitle": "Contact",
     "contactWithTiers": "Include references and the tier you are after.",
     "contactNoTiers": "Send references and what you have in mind for a quote.",
-    "discordLine": "Or message {discord} on Discord.",
+    "discordLine": "Message {discord} on Discord.",
     "discordServerLink": "Join the Discord server",
     "emailSubject": "Commission inquiry",
     "pricingSheetAlt": "Commission pricing sheet",
