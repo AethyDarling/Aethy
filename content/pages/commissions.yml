@@ -6,10 +6,10 @@
 
 # ⭐ THE SWITCH. true = commissions OPEN, false = CLOSED. No quotes.
 # The header, the homepage and this page all follow it.
-commissionsOpen: false
+commissionsOpen: true
 
 # How people order. Shown at the top of the page while you're open.
-howToOrder: Email aethy@aethy.studio with references for the character(s) and a description of what you're after.
+howToOrder: Message AethyGoob on Discord or email aethy@aethy.studio with references for the character(s) and a description of what you're after.
 
 # A single pricing-sheet graphic, if you use one. A path starting with /art/ .
 # Leave "" for none.
@@ -63,6 +63,9 @@ text:
   contactWithTiers: Include references and the tier you are after.
   # ...and when you don't.
   contactNoTiers: Send references and what you have in mind for a quote.
+  # Under the email button. {discord} = your Discord username from content/site.yml.
+  discordLine: Or message {discord} on Discord.
+  discordServerLink: Join the Discord server
   # The subject line the email button starts with.
   emailSubject: Commission inquiry
   # Image descriptions for screen readers. {tier} = the tier's name.

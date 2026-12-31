@@ -69,6 +69,8 @@ export const siteSchema = z.object({
   tagline: text,
   roles: list(requiredText),
   email: requiredText,
+  discordName: text,
+  discordServer: text.refine((v) => v === "" || /^https?:\/\//.test(v), { message: "should start with https://" }),
   siteUrl: requiredText.refine((v) => /^https?:\/\//.test(v), { message: "should start with https://" }),
   shareImage: image,
   credits: list(requiredText),

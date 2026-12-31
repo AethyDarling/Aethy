@@ -37,6 +37,7 @@ couple of minutes.
 | **Change wording on a page** | `content/pages/` + the page's name, the block `text:` | Pages > the page > "Wording on this page" |
 | Change the footer, the 18+ notice or the "page not found" page | `content/labels.yml` | Site settings > Menu and shared wording |
 | Change your name, email, links or credits | `content/site.yml` | Site settings > Site details |
+| Change your Discord username or server invite | `content/site.yml`, the lines `discordName:` and `discordServer:`, and the server's entry under `socials:` | Site settings > Site details |
 | Change your bio | `content/pages/about.yml` | Pages > About |
 | Change the picture shown in link previews | `content/site.yml`, the line `shareImage:` | Site settings > Site details |
 | **Hide a Patreon post** | `content/pages/patreon.yml`, the list `hide:` (paste the post's link) | Pages > Patreon |
