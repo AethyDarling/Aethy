@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getAbout, getSite } from "@/lib/content";
+import { getAbout, getCommissions, getSite } from "@/lib/content";
+import { contactLink } from "@/lib/contact";
 import SectionHeading from "@/components/SectionHeading";
 import Reveal from "@/components/Reveal";
 
@@ -12,7 +13,7 @@ export default function AboutPage() {
   const a = getAbout();
   const site = getSite();
   const t = a.text;
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(t.emailSubject)}`;
+  const contact = contactLink(site, t.emailSubject, getCommissions().text.discordServerLink);
   return (
     <div className="container-page pt-16 sm:pt-24">
       <SectionHeading title={t.title} />
@@ -94,12 +95,16 @@ export default function AboutPage() {
             <p className="text-muted text-xs mb-5 leading-relaxed">
               {t.contactNote}
             </p>
-            <a
-              href={mailto}
-              className="inline-block border border-bone text-bone text-sm px-5 py-3 hover:bg-bone hover:text-ink transition-colors"
-            >
-              {site.email}
-            </a>
+            {contact && (
+              <a
+                href={contact.href}
+                target={contact.target}
+                rel={contact.rel}
+                className="inline-block border border-bone text-bone text-sm px-5 py-3 hover:bg-bone hover:text-ink transition-colors"
+              >
+                {contact.label}
+              </a>
+            )}
           </div>
         </Reveal>
       </div>

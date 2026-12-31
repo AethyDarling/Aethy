@@ -1,3 +1,4 @@
+import { contactLink } from "@/lib/contact";
 import Link from "next/link";
 import {
   getCharacters,
@@ -97,7 +98,9 @@ export default function HomePage() {
   const specimen = collectSpecimen();
   const site = getSite();
   const t = getHome().text;
-  const open = getCommissions().commissionsOpen;
+  const commissions = getCommissions();
+  const open = commissions.commissionsOpen;
+  const contact = contactLink(site, t.contact.emailSubject, commissions.text.discordServerLink);
 
   return (
     <>
@@ -230,12 +233,16 @@ export default function HomePage() {
             <p className="text-sm text-muted mb-3">
               {open ? t.contact.open : t.contact.closed}
             </p>
-            <a
-              href={`mailto:${site.email}?subject=${encodeURIComponent(t.contact.emailSubject)}`}
-              className="draw-link font-display text-2xl sm:text-4xl text-bone"
-            >
-              {site.email}
-            </a>
+            {contact && (
+              <a
+                href={contact.href}
+                target={contact.target}
+                rel={contact.rel}
+                className="draw-link font-display text-2xl sm:text-4xl text-bone"
+              >
+                {contact.label}
+              </a>
+            )}
           </div>
           <Link href="/commissions/" className={sectionLink}>
             {open ? t.contact.linkOpen : t.contact.linkClosed}

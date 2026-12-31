@@ -25,9 +25,9 @@ featured:
 # The wording on the page.
 text:
   hero:
-    # The button under your name. It opens an email to you.
+    # The button under your name. It opens your Discord server, or an email if site.yml has one.
     contactButton: Contact
-    # The subject line that email starts with.
+    # The subject line that email starts with (only used if site.yml has an email).
     emailSubject: Project inquiry
     # Describes the hero drawing for screen readers. {artist} = your name.
     imageAlt: Figure study by {artist}
@@ -57,7 +57,7 @@ text:
     # The name screen readers give this section. It isn't shown on the page.
     label: Contact
     # Which of these two shows follows the switch in content/pages/commissions.yml.
-    open: Commissions are open.
+    open: Commissions are open. Message AethyGoob on Discord for a quote.
     closed: Commissions are closed. Inquiries are welcome.
     emailSubject: Commission inquiry
     linkOpen: Tiers and terms

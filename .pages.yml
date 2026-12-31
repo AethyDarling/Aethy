@@ -482,7 +482,7 @@ content:
                   - name: contactButton
                     label: Button under your name
                     type: string
-                    description: It opens an email to you.
+                    description: It opens your Discord server, or an email if Site details has one.
                   - name: emailSubject
                     label: Subject line of that email
                     type: string
@@ -1135,7 +1135,7 @@ content:
                 label: Line under Contact when you have no tiers listed
                 type: string
               - name: discordLine
-                label: Discord line under the email button
+                label: Discord line next to the contact button
                 type: string
                 description: "{discord} is replaced with your Discord username."
               - name: discordServerLink
@@ -1209,7 +1209,7 @@ content:
                 label: Heading of the contact panel
                 type: string
               - name: contactNote
-                label: Line above your email address
+                label: Line above the contact button
                 type: string
               - name: emailSubject
                 label: Subject line of the email button
@@ -1267,10 +1267,9 @@ content:
             list: true
             description: Shown under your name, separated by dots. 2 to 5 short entries, one per row.
           - name: email
-            label: Contact email
+            label: Contact email (optional)
             type: string
-            required: true
-            description: Your public contact email. Every email button on the site uses it.
+            description: Leave empty to hide it everywhere. The contact buttons then open your Discord server.
           - name: discordName
             label: Discord username
             type: string

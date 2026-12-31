@@ -24,8 +24,8 @@ text:
   creditsTitle: Selected credits
   whatIDoTitle: What I do
   contactTitle: Contact
-  contactNote: "For commissions and collaborations:"
-  # The subject line the email button starts with.
+  contactNote: For commissions and collaborations, message AethyGoob on Discord.
+  # The subject line the email button starts with (only used if site.yml has an email).
   emailSubject: Hello
   seoTitle: About
   seoDescription: About Aethy, a concept artist with 4+ years in the field and a love for anatomy and realism.
